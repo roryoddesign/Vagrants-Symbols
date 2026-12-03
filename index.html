@@ -297,9 +297,9 @@ add('arrow-up','Arrow up','UI','Arrows',h=>h.ring(24,34,6.75)+'<path d="M24 27.2
 add('arrow-down','Arrow down','UI','Arrows',h=>h.ring(24,14,6.75)+'<path d="M24 20.75V40.75M17 33.75L24 40.75L31 33.75"/>');
 add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="M20.77 27.23L36 12M26 12H36V22"/>');
 add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
-/* menu = Good road to follow; close = the same sign with a second slash crossing it */
+/* menu = Good road to follow; close = the same sign with its slash mirrored and flipped across it (turned a quarter), so the X opens wide instead of pinching */
 add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
-add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37M30 11L18 37"/>');
+add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37M11 30L37 18"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
 add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
 /* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
