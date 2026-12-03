@@ -315,9 +315,7 @@ add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="
 add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
 /* menu: a circle with two bars through it (the hamburger, in our grammar), drawn straight (no hand bend) and centered so the space above and below them inside the circle is equal. close: the same circle with an X through it.
    Menu is sized from Close, so the two circles are identical and share one center. */
-add('menu','Menu','UI','Nav',h=>{const u=h.u||1;
-    if(h.snap&&u!==1){const odd=Math.round(h.w/u)%2,c=odd?Math.round((24-u/2)/u)*u+u/2:Math.round(24/u)*u,o=Math.max(1,Math.round(2.5/u))*u;return h.ring(24,24,9)+'<path d="M6 '+(c-o)+'H42M6 '+(c+o)+'H42" data-nb="1"/>'}
-    const c=h.snap&&Math.round(h.w)%2?24.5:24;return h.ring(24,24,9)+'<path d="M6 '+(c-2.5)+'H42M6 '+(c+2.5)+'H42" data-nb="1" data-ns="1"/>'},{normAs:'close'});
+add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M6 21.5H42M6 26.5H42" data-nb="1"/>',{normAs:'close'});
 add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M12 12L36 36M36 12L12 36"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
 /* kind words (testimonials): friends together, giving off a spark: rays over an arc with two people under it */
@@ -375,6 +373,7 @@ function rrect(cx,cy,W,Hh,mode){
   return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
 }
 let MID=0;
+const CSH={};let CSHKEY='',CSHRUN=0;
 const NORM_SKIP=new Set(['dot','plus','rays','safe-camp']),NADJ={},LASTN={};
 /* level cuts: an angled stroke ends on a horizontal or vertical line, never square to itself */
 function endInfo(t,at,dir,L){
@@ -523,7 +522,10 @@ function numWalk(d,fn){
   return out.trim();
 }
 /* snap: anchors land on the grid, control points on the half step */
-const snapPath=(d,g,off)=>numWalk(d,(U,rel,p,n)=>{off=rel?0:(off||0);const sn=(v,s)=>s===g?Math.round((v-off)/s)*s+off:Math.round(v/s)*s;
+/* snap v to the grid {off + n·st}; a value exactly between two grid lines goes AWAY from the center c, so a symmetric
+   shape grows evenly on both sides instead of sliding right or down */
+function RS(v,st,off,c){const q=(v-off)/st,f=Math.floor(q+1e-9),fr=q-f;const n=Math.abs(fr-0.5)<1e-6?(v<(c==null?24:c)?f:f+1):Math.round(q);return n*st+off}
+const snapPath=(d,g,off)=>numWalk(d,(U,rel,p,n)=>{off=rel?0:(off||0);const sn=(v,s)=>rel?Math.round(v/s)*s:RS(v,s,s===g?off:0);
   if(U==='A')return[sn(p[0],g/2),sn(p[1],g/2),p[2],p[3],p[4],sn(p[5],g),sn(p[6],g)];
   if(U==='H'||U==='V')return[sn(p[0],g)];return p.map((v,j)=>sn(v,j>=n-2?g:g/2))});
 /* jitter for plain-line parts (arrow, cup, rays, lines) when Vary is on */
@@ -543,13 +545,16 @@ function build(id,L,extra){
   let raw=G[id].f(H(L,mkRv()));
   /* fill to size: scale the drawing (not the line) so the glyph's outline fills the target, then draw the line at the
      same weight as every other glyph. Dot, Plus and Rays keep their natural size. */
-  if(L.norm&&!NORM_SKIP.has(id)){
-    const nid=G[id].normAs||id;
+  const nid=G[id].normAs||id,doNorm=L.norm&&!NORM_SKIP.has(id),sh=L.noCenter?null:CSH[nid];
+  if(doNorm||(sh&&(sh.dx||sh.dy))){
+    let s=1,mx=24,my=24;
+    if(doNorm){
     meas.innerHTML=nid===id?raw:G[nid].f(H(L,null));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const el of meas.children){const b=el.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
     const dw=(x1-x0)*L.k,dh=y1-y0,adj=NADJ[nid]||{cx:L.w,cy:L.w},T=L.norm;
-    const s=Math.min(dw>0.01?(T-adj.cx)/dw:1e9,dh>0.01?(T-adj.cy)/dh:1e9),mx=(x0+x1)/2,my=(y0+y1)/2,SX=x=>24+(x-mx)*s,SY=y=>24+(y-my)*s;
-    if(nid===id)LASTN[id]={dw,dh,s,adj:{cx:adj.cx,cy:adj.cy}};
+    s=Math.min(dw>0.01?(T-adj.cx)/dw:1e9,dh>0.01?(T-adj.cy)/dh:1e9);mx=(x0+x1)/2;my=(y0+y1)/2;
+    if(nid===id)LASTN[id]={dw,dh,s,adj:{cx:adj.cx,cy:adj.cy}};}
+    const dxp=sh?sh.dx/L.k:0,dyp=sh?sh.dy:0,SX=x=>24+(x-mx)*s+dxp,SY=y=>24+(y-my)*s+dyp;
     const h0=H(L,mkRv()),tag=o=>o.replace(/<path /g,'<path data-n="1" ');
     const hp={w:h0.w,snap:0,u:1,
       tri:(cx,top,w,h,b)=>tag(h0.tri(SX(cx),SY(top),w*s,h*s,b)),
@@ -565,7 +570,7 @@ function build(id,L,extra){
       if(rel)return q.map(v=>v*s);if(U==='H')return[SX(q[0])];if(U==='V')return[SY(q[0])];return q.map((v,j)=>j%2===0?SX(v):SY(v))}));
     raw=meas.innerHTML}
   meas.innerHTML=raw;const Rv=mkRv();
-  const k=L.k,g=L.snap?PU:0,go=g&&(Math.round(L.w/PU)%2)?PU/2:0,SN=(v,st)=>g?(st===g?Math.round((v-go)/st)*st+go:Math.round(v/st)*st):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
+  const k=L.k,g=L.snap?PU:0,go=g&&(Math.round(L.w/PU)%2)?PU/2:0,SN=(v,st)=>g?RS(v,st,st===g?go:0):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
   for(const el of [...meas.children]){
     const b=L.gap>0?(el.getAttribute('data-b')||''):'';
     if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq'),sw:+(el.getAttribute('data-sw')||0)});continue}
@@ -582,16 +587,18 @@ function build(id,L,extra){
       if(L.round!=='circle'&&!el.hasAttribute('data-round'))paths.push({d:rrect(mx,my,W2,H2,L.round),b:''});
       else paths.push({d:'M'+f2(mx+W2/2)+' '+my+'A'+f2(W2/2)+' '+f2(H2/2)+' 0 1 1 '+f2(mx-W2/2)+' '+my+'A'+f2(W2/2)+' '+f2(H2/2)+' 0 1 1 '+f2(mx+W2/2)+' '+my+'Z',b:''});
       continue}
-    const cx=+el.getAttribute('cx'),cy=SN(+el.getAttribute('cy'),g),r=+el.getAttribute('r');
+    const cx=+el.getAttribute('cx'),cy0=+el.getAttribute('cy'),cy=SN(cy0,g),r=+el.getAttribute('r');
     if(el.getAttribute('fill')==='currentColor'){
       if(el.hasAttribute('data-dot')&&L.dot){const s=r*1.8;body+='<rect x="'+f2(X(cx)-s/2)+'" y="'+f2(cy-s/2)+'" width="'+f2(s)+'" height="'+f2(s)+'" rx="'+f2(r*.18)+'" fill="currentColor" stroke="none"/>'}
       else body+='<circle cx="'+f2(X(cx))+'" cy="'+cy+'" r="'+r+'" fill="currentColor" stroke="none"/>';
       continue;
     }
-    const kk=el.hasAttribute('data-nk')?1:k;
-    if(L.round!=='circle'&&r>=5&&!el.hasAttribute('data-round'))paths.push({d:rrect(X(cx),cy,Math.max(1,SN(2*r*k,g)),Math.max(1,SN(2*r,g)),L.round),b:''});
-    else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){const ex=X(cx),rx=r*kk;paths.push({d:'M'+f2(ex+rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex-rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex+rx)+' '+cy+'Z',b:''})}
-    else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*kk)+'" ry="'+r+'"/>';
+    const kk=el.hasAttribute('data-nk')?1:k,sq=L.round!=='circle'&&r>=5&&!el.hasAttribute('data-round'),kr=sq?k:kk,xc=24+(cx-24)*k,hw=L.w/2;
+    let ex=xc,ey=cy0,rx=r*kr,ry=r;
+    if(g){const l=RS(xc-rx-hw,g,0,xc),rr=RS(xc+rx+hw,g,0,xc),t=RS(cy0-r-hw,g,0,cy0),bb=RS(cy0+r+hw,g,0,cy0);ex=(l+rr)/2;ey=(t+bb)/2;rx=Math.max(0.5,(rr-l)/2-hw);ry=Math.max(0.5,(bb-t)/2-hw)}
+    if(sq)paths.push({d:rrect(ex,ey,2*rx,2*ry,L.round),b:''});
+    else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){paths.push({d:'M'+f2(ex+rx)+' '+f2(ey)+'A'+f2(rx)+' '+f2(ry)+' 0 1 1 '+f2(ex-rx)+' '+f2(ey)+'A'+f2(rx)+' '+f2(ry)+' 0 1 1 '+f2(ex+rx)+' '+f2(ey)+'Z',b:''})}
+    else body+='<ellipse cx="'+f2(ex)+'" cy="'+f2(ey)+'" rx="'+f2(rx)+'" ry="'+f2(ry)+'"/>';
   }
   let defs='',PI=0;const hand=!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over);
   const L0=L;
@@ -721,6 +728,9 @@ function sync(){
   document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?(el.tagName==='SELECT'&&k!=='snap'?el.value:0):String(v)});
   $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]==null?0:S[k])===(o[k]==null?0:o[k]))+'">'+n+'</button>').join('');
   const out={};for(const k of KEYS)out[k]=S[k];$('json').value=JSON.stringify(out);
+  /* label each pixel size with what the line weight becomes there, so exact sizes are obvious */
+  document.querySelectorAll('select[data-k=px] option').forEach(o=>{const n=+o.value,ex=S.w*n/48,r=Math.max(1,Math.round(ex)),d=Math.round((r/ex-1)*100);
+    o.textContent=n+' px · '+(Math.abs(ex-r)<0.02?r+' px line, exact':r+' px line ('+(d>0?'+':'')+d+'%)')});
   $('sizemode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===(S.norm||0))));
   favicon();
 }
@@ -730,7 +740,22 @@ function favicon(){const v=build('v-logo',S,' x="6" y="6" width="36" height="36"
   $('fav').href='data:image/svg+xml,'+encodeURIComponent(icon)}
 const LV_MATCH=l=>['w','k','round','dot','box','gap','axis','cap'].every(k=>l[k]===S[k]);
 let raf=0;
-function redraw(full){for(const k in NADJ)delete NADJ[k];cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
+async function centerPass(){const run=++CSHRUN;let changed=false;
+  const u=S.snap&&!S.norm?48/(S.px||48):0,SC=8,N=48*SC;
+  for(const a of ORDER){if(run!==CSHRUN)return;if(CSH[a.id])continue;
+    const sv=build(a.id,Object.assign({},S,{noCenter:1}),' width="'+N+'" height="'+N+'"').replace(/currentColor/g,'#000').replace('viewBox="0 0 48 48"','viewBox="-8 -8 64 64"');
+    const img=new Image();await new Promise(r=>{img.onload=r;img.onerror=r;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv)});
+    const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,N,N).data;
+    let x0=1e9,y0=1e9,x1=-1,y1=-1;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(d[(j*N+i)*4+3]>110){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
+    if(x1<0){CSH[a.id]={dx:0,dy:0};continue}
+    const sc=64/N,cx=-8+((x0+x1+1)/2)*sc,cy=-8+((y0+y1+1)/2)*sc,rd=v=>u?Math.round(v/u)*u:Math.round(v*100)/100;
+    let dx=rd(24-cx),dy=rd(24-cy);if(Math.abs(24-cx)<0.2)dx=0;if(Math.abs(24-cy)<0.2)dy=0;
+    CSH[a.id]={dx,dy};if(dx||dy)changed=true}
+  if(changed&&run===CSHRUN){NOCLR=1;redraw(true)}}
+let NOCLR=0;
+function redraw(full){for(const k in NADJ)delete NADJ[k];
+  if(!NOCLR){const key=JSON.stringify(S);if(key!==CSHKEY){CSHKEY=key;for(const k in CSH)delete CSH[k];setTimeout(centerPass,0)}}NOCLR=0;
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
 document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
   const k=el.dataset.k;let v=el.type==='checkbox'?(el.dataset.on?(el.checked?+el.dataset.on:0):el.checked):el.tagName==='SELECT'?((k==='snap'||k==='px')?parseFloat(el.value):el.value):parseFloat(el.value);if(typeof v==='number'&&isNaN(v))return;
   S[k]=v;S.id='custom';redraw(true);
