@@ -291,7 +291,7 @@ add('rays','Rays','Grammar','Spark',()=>'<path d="M24 11V22M12.5 16L18 23M35.5 1
 add('safe','Safe','Grammar','Rest',()=>'<path d="M10 38L38 10H10L38 38"/>');
 
 /* home / studio: safe + two people, "two people, safe" (the old safe-camp sign) */
-add('safe-camp','Home / studio','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
+add('safe-camp','Home / studio','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4),{wb:1.1});
 /* work: two stories over the ground, their bases meeting in the middle */
 add('work','Work','Pages','Main',h=>'<path d="M6 38H42"/>'+h.tri(17.5,13,17,18)+h.tri(32.5,19,13,12));
 add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5));
@@ -310,9 +310,10 @@ add('arrow-up','Arrow up','UI','Arrows',h=>h.ring(24,34,6.75)+'<path d="M24 27.2
 add('arrow-down','Arrow down','UI','Arrows',h=>h.ring(24,14,6.75)+'<path d="M24 20.75V40.75M17 33.75L24 40.75L31 33.75"/>');
 add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="M20.77 27.23L36 12M26 12H36V22"/>');
 add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
-/* menu: a circle with two lines running through it (the hamburger, in our grammar). close: the same circle with an X through it */
-add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M10 20.5H38M10 27.5H38"/>');
-add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M13.5 13.5L34.5 34.5M34.5 13.5L13.5 34.5"/>');
+/* menu: a circle with two bars through it (the hamburger, in our grammar). close: the same circle with an X through it.
+   Menu is sized from Close, so the two circles are identical and share one center. */
+add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M12 20.5H36M12 27.5H36"/>',{normAs:'close'});
+add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M12 12L36 36M36 12L12 36"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
 /* kind words (testimonials): friends together, giving off a spark: rays over an arc with two people under it */
 add('kind-words','Kind words','Pages','Main',h=>h.semi(24,35,13,1)+h.dot(18.5,31.5,2.8)+h.dot(29.5,31.5,2.8)+'<path d="M24 8V15M14 11L18 16.5M34 11L30 16.5"/>');
@@ -528,17 +529,20 @@ function build(id,L,extra){
   if(L.snap)L=Object.assign({},L,{w:Math.max(1,Math.round(L.w))});
   /* fill to size wants exact extents, so anchors stay off the grid (the weight is still rounded to a whole unit) */
   if(L.norm&&L.snap===1&&!NORM_SKIP.has(id))L=Object.assign({},L,{snap:0});
+  /* optical weight: an open, airy glyph can carry a touch more weight so it reads as heavy as the rest */
+  if(G[id].wb)L=Object.assign({},L,{w:L.w*G[id].wb});
   if(L.snap===2)L=Object.assign({},L,{lump:0,pinch:0,nub:0,wob:0,bend:0,lean:0,over:0,taper:0,nib:0});
   const vs=L.vseedOverride!=null?L.vseedOverride:((L.vseeds||{})[id]||0),mkRv=()=>(L.vary>0&&vs>0)?rng(hash(id+'#'+vs)):null;
   let raw=G[id].f(H(L,mkRv()));
   /* fill to size: scale the drawing (not the line) so the glyph's outline fills the target, then draw the line at the
      same weight as every other glyph. Dot, Plus and Rays keep their natural size. */
   if(L.norm&&!NORM_SKIP.has(id)){
-    meas.innerHTML=raw;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    const nid=G[id].normAs||id;
+    meas.innerHTML=nid===id?raw:G[nid].f(H(L,null));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     for(const el of meas.children){const b=el.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
-    const dw=(x1-x0)*L.k,dh=y1-y0,adj=NADJ[id]||{cx:L.w,cy:L.w},T=L.norm;
+    const dw=(x1-x0)*L.k,dh=y1-y0,adj=NADJ[nid]||{cx:L.w,cy:L.w},T=L.norm;
     const s=Math.min(dw>0.01?(T-adj.cx)/dw:1e9,dh>0.01?(T-adj.cy)/dh:1e9),mx=(x0+x1)/2,my=(y0+y1)/2,SX=x=>24+(x-mx)*s,SY=y=>24+(y-my)*s;
-    LASTN[id]={dw,dh,s,adj:{cx:adj.cx,cy:adj.cy}};
+    if(nid===id)LASTN[id]={dw,dh,s,adj:{cx:adj.cx,cy:adj.cy}};
     const h0=H(L,mkRv()),tag=o=>o.replace(/<path /g,'<path data-n="1" ');
     const hp={w:h0.w,
       tri:(cx,top,w,h,b)=>tag(h0.tri(SX(cx),SY(top),w*s,h*s,b)),
@@ -897,6 +901,7 @@ async function exactOutline(id,col){
    and mitered tips make the first guess land a little off) */
 async function simplified(id,col){
   if(!S.norm||NORM_SKIP.has(id))return simplified0(id,col);
+  if(G[id].normAs){await simplified(G[id].normAs,col);return simplified0(id,col)}
   const T=S.norm,bb=d=>{const t=document.createElementNS(NS,'path');t.setAttribute('d',d);meas.appendChild(t);const b=t.getBBox();t.remove();return b};
   let best=null;
   for(let i=0;i<6;i++){const r=await simplified0(id,col);if(!r.d)return r;const b=bb(r.d),m=Math.max(b.width,b.height),e=Math.abs(m-T);
