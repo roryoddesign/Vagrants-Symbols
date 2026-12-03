@@ -324,17 +324,18 @@ add('v-logo','Vagrants V','Pages','Mark',()=>'<path d="M4.3 22.8H43.7"/><path d=
    (a little over half a line weight) at the bar ends, the arm tops and the tip, in every style */
 function vMark(h){
   /* the diamond grows to the edge of the box (its side points are mitered, so they reach about 0.76 of a weight past the line) */
-  const w=h.w,A=23.6-0.76*w,B=A*0.869,c=24,n=Math.sqrt(1/(A*A)+1/(B*B)),P=0.6*w+0.4,sl=0.2576,ft=0.5,
+  const w=h.w,iw=Math.min(w,3),A=23.6-0.76*w,B=A*0.869,c=24,n=Math.sqrt(1/(A*A)+1/(B*B)),P=0.6*w+0.4,sl=0.2576,ft=0.5,
     clr=(x,y)=>(1-Math.abs(x)/A-Math.abs(y)/B)/n-w/2,
-    tipC=(H,yc)=>clr(ft+w*0.35,yc+H/2+w/2),topC=(H,yc)=>clr(ft+sl*H+w*0.52,yc-H/2);
+    tipC=(H,yc)=>clr(ft+iw*0.35,yc+H/2+iw/2),topC=(H,yc)=>clr(ft+sl*H+iw*0.52,yc-H/2);
   /* for a height, slide the V up or down until top and tip clearances match; then find the height where that clearance is P */
   const bal=H=>{let lo=-8,hi=8;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(tipC(H,m)>topC(H,m))lo=m;else hi=m}return (lo+hi)/2};
   let lo=4,hi=34;for(let i=0;i<40;i++){const m=(lo+hi)/2,yc=bal(m);if(Math.min(tipC(m,yc),topC(m,yc))>P)lo=m;else hi=m}
   const H=lo,yc=bal(H),y0=c+yc,top=y0-H/2,tip=y0+H/2,tw=ft+sl*H;
   /* bar: as long as it can be while keeping the same clear space at its corners */
-  let a=0,b=A;for(let i=0;i<40;i++){const m=(a+b)/2;if(clr(m,Math.abs(yc)+w/2)>P)a=m;else b=m}
-  const f=v=>Math.round(v*100)/100,F=' data-fin="1"';
-  return '<path d="M24 '+f(c-B)+'L'+f(c+A)+' 24L24 '+f(c+B)+'L'+f(c-A)+' 24Z"'+F+'/><path d="M'+f(c-a)+' '+f(y0)+'H'+f(c+a)+'"'+F+'/><path d="M'+f(c-tw)+' '+f(top)+'L'+f(c-ft)+' '+f(tip)+'H'+f(c+ft)+'L'+f(c+tw)+' '+f(top)+'"'+F+'/>'}
+  let a=0,b=A;for(let i=0;i<40;i++){const m=(a+b)/2;if(clr(m,Math.abs(yc)+iw/2)>P)a=m;else b=m}
+  /* the V and bar never run heavier than 3, so the V keeps its counter inside the diamond on heavy styles like Dharma */
+  const f=v=>Math.round(v*100)/100,F=' data-fin="1"',Fi=F+(iw<w?' data-sw="'+iw+'"':'');
+  return '<path d="M24 '+f(c-B)+'L'+f(c+A)+' 24L24 '+f(c+B)+'L'+f(c-A)+' 24Z"'+F+'/><path d="M'+f(c-a)+' '+f(y0)+'H'+f(c+a)+'"'+Fi+'/><path d="M'+f(c-tw)+' '+f(top)+'L'+f(c-ft)+' '+f(tip)+'H'+f(c+ft)+'L'+f(c+tw)+' '+f(top)+'"'+Fi+'/>'}
 add('v-diamond','Vagrants V','Pages','Mark, diamond',vMark,{nk:1});
 add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
@@ -527,10 +528,10 @@ function build(id,L,extra){
   const k=L.k,g=L.snap?1:0,go=g&&(Math.round(L.w)%2)?0.5:0,SN=(v,st)=>g?(st===g?Math.round((v-go)/st)*st+go:Math.round(v/st)*st):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
   for(const el of [...meas.children]){
     const b=L.gap>0?(el.getAttribute('data-b')||''):'';
-    if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
-    if(el.tagName==='path'&&L.snap===2){let d0=el.getAttribute('d');if(Rv)d0=jitterPath(d0,Rv,0.8*L.vary);paths.push({d:lockRaw(txPath(d0,k),L.w),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
+    if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq'),sw:+(el.getAttribute('data-sw')||0)});continue}
+    if(el.tagName==='path'&&L.snap===2){let d0=el.getAttribute('d');if(Rv)d0=jitterPath(d0,Rv,0.8*L.vary);paths.push({d:lockRaw(txPath(d0,k),L.w),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq'),sw:+(el.getAttribute('data-sw')||0)});continue}
     if(el.tagName==='path'){let d0=el.getAttribute('d');if(Rv&&!el.hasAttribute('data-v'))d0=jitterPath(d0,Rv,0.8*L.vary);let d1;if(el.hasAttribute('data-c')){const c0=+el.getAttribute('data-c'),dx=(24+(c0-24)*k)-c0;d1=numWalk(d0,(U,rel,p,n)=>rel?p:U==='V'?p:U==='H'?[p[0]+dx]:p.map((v,j)=>j%2===0?v+dx:v))}else d1=txPath(d0,k);
-      if(g)d1=snapPath(d1,g,go);paths.push({d:d1,b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
+      if(g)d1=snapPath(d1,g,go);paths.push({d:d1,b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq'),sw:+(el.getAttribute('data-sw')||0)});continue}
     if(el.tagName!=='circle')continue;
     if(el.hasAttribute('data-box')){const[L0,T0,R0,B0]=el.getAttribute('data-box').split(' ').map(Number),mx=(L0+R0)/2,my=(T0+B0)/2;
       if(el.getAttribute('fill')==='currentColor'){
@@ -552,7 +553,10 @@ function build(id,L,extra){
     else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*k)+'" ry="'+r+'"/>';
   }
   let defs='',PI=0;const hand=!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over);
+  const L0=L;
   for(const p of paths)for(const d of (p.b?[p.d]:p.d.split(/(?=M)/).filter(x=>x.trim()))){
+    /* a part can carry its own line weight (data-sw); everything below then works at that weight */
+    const L=p.sw?Object.assign({},L0,{w:p.sw}):L0;
     const t=document.createElementNS(NS,'path');t.setAttribute('d',d);meas.appendChild(t);const len=t.getTotalLength();
     let dash='',s0=0,e0=len;
     if(p.b){
@@ -575,7 +579,7 @@ function build(id,L,extra){
     }
     if(hand){t.setAttribute('d',dd);const hp=handPath(t,VA,VB,/z/i.test(d),p.nb?Object.assign({},L,{bend:0}):L,hash(id+'|'+(PI++)+'|'+(L.seed||0)));
       if(typeof hp==='string')body+='<path d="'+hp+'" fill="currentColor" stroke="none"'+mk+'/>';else{defs+=hp.defs||'';body+=mk?'<g'+mk+'>'+hp.svg+'</g>':hp.svg}}
-    else body+='<path d="'+dd+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+mk+'/>';
+    else body+='<path d="'+dd+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+(p.sw?' stroke-width="'+p.sw+'"':'')+mk+'/>';
     t.remove();
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="'+L.w+'" stroke-linecap="'+L.cap+'" stroke-linejoin="'+L.join+'" stroke-miterlimit="10"'+(extra||'')+'>'+(defs?'<defs>'+defs+'</defs>':'')+(L.lean?'<g transform="rotate('+L.lean+' 24 24)">'+body+'</g>':body)+'</svg>';
@@ -847,7 +851,7 @@ async function exactOutline(id,col){
       if(da){const v=da.split(/[\s,]+/).map(Number),it=new CK.ContourMeasureIter(P,false,1),cm=it.next(),len=cm?cm.length():0;
         let a,b;if(v[0]>0){a=0;b=v[0]}else{a=v[1];b=v[1]+v[2]}a=Math.max(0,a);b=Math.min(len,b);
         if(len&&b>a){P.trim(a/len,b/len,false)}if(cm)cm.delete();it.delete()}
-      P.stroke({width:W,cap,join,miter_limit:10})}
+      P.stroke({width:+(el.getAttribute('stroke-width')||W),cap,join,miter_limit:10})}
     /* resolve each piece's own overlaps before merging, or the boolean ops can flip counters */
     P.simplify();
     for(const c of maskOf(el)){const r=CK.Path.MakeFromOp(P,c,CK.PathOp.Difference);if(r){P=r;live.push(r)}}
