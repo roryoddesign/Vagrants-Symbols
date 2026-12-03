@@ -20,7 +20,3 @@ A live tool for drawing and tuning the Vagrants glyph system: an original set of
 - Export SVG/PNG per glyph, or ZIPs per section
 
 Works best in a desktop browser. Type falls back to League Gothic, Newsreader and Roboto Mono when the brand fonts aren't installed.
-
----
-
-Rory O'Donnell for Vagrants
