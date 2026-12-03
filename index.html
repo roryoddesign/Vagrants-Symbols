@@ -92,7 +92,7 @@ button.pill:hover{border-color:var(--ink)}
 
   <div class="stagewrap" id="stages">
     <div class="pane" id="paneA"><svg class="st" id="stA"></svg><span class="mono lab" id="labA">Current settings</span><button class="pill use" data-use="0" style="display:none">Use this</button>
-      <span class="mono hint">Scroll to zoom · drag to pan · double-click to fit</span>
+      <span class="mono hint">Scroll to zoom · drag to pan · double-click to fit · ← → to step</span>
       <div class="zoomui"><button class="pill" data-z="fit">Fit</button><button class="pill" data-z="2">2×</button><button class="pill" data-z="4">4×</button><button class="pill" data-z="8">8×</button><button class="pill" data-z="16">16×</button></div></div>
     <div class="pane" id="paneB" style="display:none"><svg class="st" id="stB"></svg><span class="mono lab" id="labB">Reference</span><button class="pill use" data-use="1" style="display:none">Use this</button></div>
     <div id="vgrid" style="display:none"></div>
@@ -643,7 +643,8 @@ function strip(){
   for(const a of ORDER){if(last&&a.g!==last)h+='<span class="sep"></span>';last=a.g;h+='<button data-id="'+a.id+'" aria-pressed="'+(a.id===PICK)+'" title="'+a.nm+(a.g==='Grammar'?'':' · '+a.m)+'">'+build(a.id,S,' aria-hidden="true"')+'</button>'}
   $('strip').innerHTML=h;
 }
-function pickMark(){$('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===PICK)));$('pick').value=PICK}
+function pickMark(){let on=null;$('strip').querySelectorAll('button').forEach(b=>{const p=b.dataset.id===PICK;b.setAttribute('aria-pressed',String(p));if(p)on=b});$('pick').value=PICK;
+  if(on){on.scrollIntoView({block:'nearest',inline:'nearest'});if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.strip'))on.focus({preventScroll:true})}}
 
 /* ---- controls ---- */
 const KEYS=['cr','cro','cri','apex','join','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
@@ -953,7 +954,7 @@ for(const pane of [$('paneA'),$('paneB'),$('paneC')]){
   pane.addEventListener('dblclick',()=>{Z={s:1,cx:24,cy:24};stage()});
 }
 document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
-  if(e.key===']')step(1);if(e.key==='[')step(-1);if(e.key==='='||e.key==='+'){Z.s=Math.min(40,Z.s*1.25);stage()}if(e.key==='-'){Z.s=Math.max(0.5,Z.s/1.25);stage()}if(e.key==='0'){Z={s:1,cx:24,cy:24};stage()}});
+  if(e.key===']'||e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='['||e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='='||e.key==='+'){Z.s=Math.min(40,Z.s*1.25);stage()}if(e.key==='-'){Z.s=Math.max(0.5,Z.s/1.25);stage()}if(e.key==='0'){Z={s:1,cx:24,cy:24};stage()}});
 window.addEventListener('resize',stage);
 
 S.vary=0;S.vseeds={};S.cr=false;Object.assign(S,DUDES[1][1]);S.id='custom';
