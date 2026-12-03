@@ -279,7 +279,7 @@ const add=(id,nm,g,m,f,o)=>A.push(Object.assign({id,nm,g,m,f},o||{}));
 add('circle','Circle','Grammar','Here',h=>h.ring(24,24,11));
 add('cup','Open square','Grammar','A place',()=>'<path d="M13 13V35H35V13"/>');
 add('tri','Triangle','Grammar','A story',h=>h.tri(24,12,26,23));
-add('arrow','Arrow','Grammar','Go',()=>'<path d="M9 24H38" data-b="e^"/><path d="M30 16L38 24L30 32"/>');
+add('arrow','Arrow','Grammar','Go',()=>'<path d="M9 24H38"/><path d="M30 16L38 24L30 32"/>');
 add('horizon','Horizon','Grammar','Out there',h=>'<path d="M6 30H42"/>'+h.semi(24,30,10,1));
 add('wave','Wave','Grammar','Motion',h=>h.wave(8,25,8,6,4));
 add('eye','Eye','Grammar','See',h=>h.eye(24,24,32,5.5));
@@ -300,7 +300,7 @@ add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5))
 add('zine','Zine','Pages','Main',h=>h.plus(24,9,5.5)+h.eye(24,25,30,5.2)+h.plus(10.5,39.5,5)+h.plus(37.5,39.5,5));
 add('about','About','Pages','Main',h=>h.semi(24,32,16,1)+h.dot(16,31,2.8)+h.dot(24,26,2.8)+h.dot(32,31,2.8));
 add('about-alt','About','Pages','Alt',h=>h.ring(24,24,13)+h.dot(24,24,3.5));
-add('contact','Contact','Pages','Main',h=>'<path d="M5 24H22" data-b="e^"/><path d="M16 18L22 24L16 30"/>'+h.ring(33,24,9));
+add('contact','Contact','Pages','Main',h=>'<path d="M5 24H22"/><path d="M16 18L22 24L16 30"/>'+h.ring(33,24,9));
 
 add('creative','Creative','Offerings','Main',h=>h.tri(24,19,27,21)+'<path d="M24 5V12.5M13 9.5L17.5 15M35 9.5L30.5 15"/>');
 add('production','Production','Offerings','Main',h=>'<path d="M5 25H43"/>'+h.semi(24,25,10,1)+h.wave(8,37,8,5,4));
