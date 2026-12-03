@@ -634,7 +634,8 @@ const DUDES=[['Off',Object.assign({},DUDE_OFF,{taper:0,wob:0,bend:0})],
   ['Dharma',{cr:false,w:4,k:0.82,round:'dharma',dot:true,box:true,cap:'butt',join:'miter',er:0,gap:0,axis:true,apex:2,lump:0,pinch:0,nub:0,soft:0,over:0,lean:0,taper:0,nib:0,bend:0,wob:0,seed:0,snap:1,vary:0}],
   ['Soft',{cr:false,w:4,k:0.82,round:'dharma',dot:false,box:true,cap:'butt',join:'miter',er:0.22,gap:0,axis:true,apex:2,lump:0,pinch:0,nub:0,soft:0.2,over:0,lean:0,taper:0,nib:0,bend:0,wob:0,seed:0,snap:1,vary:0}],
   ['Soft + hand',{cr:false,w:3.8,k:0.82,round:'dharma',dot:false,box:true,cap:'butt',join:'miter',er:0.25,gap:2,axis:true,apex:2,lump:0,pinch:0.08,nub:0,soft:0.22,over:0,lean:0,taper:0,nib:0,bend:0.15,wob:0,seed:0,snap:1,vary:0}],
-  ['Dudes',{w:2.7,k:0.84,round:'rail',dot:false,box:false,cap:'round',gap:2,axis:false,lump:0,pinch:0.24,nub:0.12,soft:0.6,over:0,lean:-2,taper:0,nib:0,bend:0.5,wob:0.3,seed:0}]];
+  ['Dudes',{w:2.7,k:0.84,round:'rail',dot:false,box:false,cap:'round',gap:2,axis:false,lump:0,pinch:0.24,nub:0.12,soft:0.6,over:0,lean:-2,taper:0,nib:0,bend:0.5,wob:0.3,seed:0}],
+  ['Railroad Straight',{apex:0,join:'miter',cr:false,cro:2.45,cri:1.1,w:3.2,k:0.82,round:'circle',dot:false,box:false,cap:'butt',er:0,gap:2,axis:true,lump:0,pinch:0,nub:0,soft:0,over:0,lean:0,taper:0,nib:0,bend:0,wob:0,seed:0,snap:1}]];
 const HANDS=[['Clean',{taper:0,nib:0,bend:0,wob:0}],['Marker',{taper:0.65,nib:0,bend:0,wob:0.3}],['Nib',{taper:0.15,nib:0.6,bend:0,wob:0}],['Swoosh',{taper:0.3,nib:0,bend:1,wob:0}],['Sign painter',{taper:0.45,nib:0.25,bend:0.6,wob:0.45}]];
 const REFS=[['clean','B · Railroad, clean'],['dharma','Dharma'],['current','Current live drawing'],['cut','A · Cut'],['rail','B · Railroad'],['box','C · Boxcar']];
 const refL=v=>v==='dharma'?Object.assign({},S,DUDES[2][1]):v==='clean'?Object.assign({},LV[2],{taper:0,nib:0,bend:0,wob:0}):Object.assign({},LV.find(l=>l.id===v));
@@ -716,7 +717,8 @@ function pickMark(){try{history.replaceState(null,'','#'+PICK)}catch(_){}let on=
 const KEYS=['norm','cr','cro','cri','apex','join','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
 function sync(){
   document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?(el.tagName==='SELECT'&&k!=='snap'?el.value:0):String(v)});
-  $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]==null?0:S[k])===(o[k]==null?0:o[k]))+'">'+n+'</button>').join('');
+  {const M=DUDES.map(([n,o])=>Object.keys(o).every(k=>(S[k]==null?0:S[k])===(o[k]==null?0:o[k]))?Object.keys(o).length:-1),best=Math.max(...M);
+  $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+(best>=0&&M[i]===best)+'">'+n+'</button>').join('')}
   const out={};for(const k of KEYS)out[k]=S[k];$('json').value=JSON.stringify(out);
   $('sizemode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===(S.norm||0))));
   favicon();
