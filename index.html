@@ -152,6 +152,7 @@ button.pill:hover{border-color:var(--ink)}
     <details class="sec out first" open><summary>Export</summary><div class="sbody">
       <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
       <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
+      <div class="row"><span>Frame</span><select id="x-frame" style="grid-column:2/4"><option value="tight" selected>Tight to glyph</option><option value="grid">48 × 48 grid</option></select></div>
       <label class="chk"><input type="checkbox" id="x-simp" checked>Clean outlines (one filled path)</label>
       <div class="grp" style="margin-bottom:6px"><button class="pill" id="x-svg">SVG</button><button class="pill" id="x-png">PNG</button><button class="pill" id="x-copy">Copy SVG</button></div>
       <div class="grp"><button class="pill" id="x-zip">All glyphs (ZIP)</button><button class="pill" id="x-zip-ui">UI only (ZIP)</button></div>
@@ -893,11 +894,31 @@ window.__wb={raw:id=>build(id,S,' width="600" height="600"').replace(/currentCol
 const slug=a=>(a.nm+(a.g==='Grammar'||a.g==='UI'?'':'-'+a.m)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const svgOut=(id,col)=>{let s=build(id,S,' width="48" height="48"');if(col!=='currentColor')s=s.replace(/currentColor/g,col);return '<?xml version="1.0" encoding="UTF-8"?>\n'+s};
 const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
-async function pngBlob(id,col,size){const s0=$('x-simp').checked?(await simplified(id,col)).svg.replace('width="48" height="48"','width="'+size+'" height="'+size+'"'):null;return new Promise((res,rej)=>{const s=s0||build(id,S,' width="'+size+'" height="'+size+'"').replace(/currentColor/g,col);
-  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,0,0,size,size);c.toBlob(b=>b?res(b):rej(),'image/png')};img.onerror=rej;
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+/* frame: "tight" crops the SVG's box to the glyph's real edges (so Figma and Illustrator frames hug the shape);
+   "grid" keeps the full 48 × 48 box so a set lines up when placed side by side */
+function frame(svgStr,size,measureStr){
+  const tight=$('x-frame').value==='tight',doc=new DOMParser().parseFromString(svgStr,'image/svg+xml'),root=doc.documentElement,mroot=measureStr?new DOMParser().parseFromString(measureStr,'image/svg+xml').documentElement:root;
+  let x=0,y=0,w=48,h=48;
+  if(tight){const tmp=document.createElementNS(NS,'svg');tmp.setAttribute('viewBox','0 0 48 48');tmp.style.cssText='position:absolute;left:-9999px;width:48px;height:48px';
+    tmp.innerHTML=mroot.innerHTML;document.body.appendChild(tmp);
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(const el of tmp.querySelectorAll('path,ellipse,circle,rect')){if(el.closest('mask,defs'))continue;const b=el.getBBox();
+      /* stroked shapes: grow by half the stroke (a little more for mitered corners) */
+      const sw=0;
+      x0=Math.min(x0,b.x-sw);y0=Math.min(y0,b.y-sw);x1=Math.max(x1,b.x+b.width+sw);y1=Math.max(y1,b.y+b.height+sw)}
+    tmp.remove();if(x1>x0){x=f2(x0);y=f2(y0);w=f2(x1-x0);h=f2(y1-y0)}}
+  const sc=size?size/Math.max(w,h):1,W=size?Math.round(w*sc):w,Hh=size?Math.round(h*sc):h;
+  root.setAttribute('viewBox',x+' '+y+' '+w+' '+h);root.setAttribute('width',W);root.setAttribute('height',Hh);
+  return {svg:new XMLSerializer().serializeToString(root),W,H:Hh}}
+async function pngBlob(id,col,size){
+  const out=(await simplified(id,col)).svg,base=$('x-simp').checked?out:build(id,S,' width="48" height="48"').replace(/currentColor/g,col);
+  const fr=frame(base,size,out);
+  return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=fr.W;c.height=fr.H;c.getContext('2d').drawImage(img,0,0,fr.W,fr.H);c.toBlob(b=>b?res(b):rej(),'image/png')};img.onerror=rej;
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fr.svg)})}
 const msg=t=>{$('x-msg').textContent=t};
-const svgFor=async(id,col)=>{if(!$('x-simp').checked)return svgOut(id,col);const r=await simplified(id,col);msg(r.anchors+' anchors');return '<?xml version="1.0" encoding="UTF-8"?>\n'+r.svg};
+/* bounds always come from the filled outline, so raw-stroke exports crop to the same box */
+const svgFor=async(id,col)=>{const r=await simplified(id,col);let sv=r.svg;if(!$('x-simp').checked)sv=svgOut(id,col).replace(/^<\?xml[^>]*>\n/,'');else msg(r.anchors+' anchors');return '<?xml version="1.0" encoding="UTF-8"?>\n'+frame(sv,0,r.svg).svg};
+window.__wb.svgFor=svgFor;window.__wb.png=pngBlob;
 $('x-svg').addEventListener('click',async()=>dl(new Blob([await svgFor(PICK,$('x-col').value)],{type:'image/svg+xml'}),'vagrants-'+slug(G[PICK])+'.svg'));
 $('x-png').addEventListener('click',async()=>{const col=$('x-col').value==='currentColor'?'#141414':$('x-col').value,size=+$('x-size').value;dl(await pngBlob(PICK,col,size),'vagrants-'+slug(G[PICK])+'-'+col.slice(1)+'-'+size+'.png')});
 $('x-copy').addEventListener('click',async e=>{const s=(await svgFor(PICK,$('x-col').value)).replace(/^<\?xml[^>]*>\n/,'');try{navigator.clipboard.writeText(s).then(()=>{e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy SVG',1400)},()=>{$('json').value=s;$('json').select()})}catch(_){$('json').value=s;$('json').select()}});
