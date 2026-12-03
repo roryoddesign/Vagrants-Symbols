@@ -201,10 +201,17 @@ function H(L,Rv){
     },
     wave(x,y,seg,amp,n,b){
       let d='M'+x+' '+y;
-      if(L.box){const h=f2(amp*0.667);for(let i=0;i<n;i++){const s=(i%2?h:-h)*(1+v(.3));d+='c0 '+f2(s)+' '+seg+' '+f2(s)+' '+seg+' 0'}}
+      /* squared waves: each hump is one smooth cubic with steep shoulders and a flat crown. The handles at every join point
+         the same way, so the line flows through with no kinks. On the grid, the run is built here already condensed with
+         anchors on whole units and left alone afterwards, so snapping can't knock the handles out of line. */
+      if(L.box){const a=0.24,K=4/3,peak=amp/2;
+        if(L.snap){const k=L.k,o=(Math.round(L.w)%2)/2,x0=Math.round(24+(x-24)*k),y0=Math.round(y-o)+o,sg=Math.max(2,Math.round(seg*k));d='M'+x0+' '+y0;
+          for(let i=0;i<n;i++){const s=(i%2?1:-1)*Math.max(1,Math.round(peak*(1+v(.3))))*K;d+='c'+f2(sg*a)+' '+f2(s)+' '+f2(sg*(1-a))+' '+f2(s)+' '+sg+' 0'}
+          return '<path d="'+d+'"'+B(b)+V+' data-fin="1" data-sq="1"/>'}
+        for(let i=0;i<n;i++){const s=(i%2?1:-1)*peak*(1+v(.3))*K;d+='c'+f2(seg*a)+' '+f2(s)+' '+f2(seg*(1-a))+' '+f2(s)+' '+seg+' 0'}}
       else if(Rv&&L.vary){for(let i=0;i<n;i++){const a=amp*(1+v(.3))*(i%2?1:-1);d+='q'+(seg/2)+' '+f2(a)+' '+seg+' 0'}}
       else{d+='q'+(seg/2)+' -'+amp+' '+seg+' 0';for(let i=1;i<n;i++)d+='t'+seg+' 0'}
-      return '<path d="'+d+'"'+B(b)+V+'/>';
+      return '<path d="'+d+'"'+B(b)+V+(L.box?' data-sq="1"':'')+'/>';
     },
     plus(x,y,r){
       /* never broken at the crossing: a detached plus reads as a division sign */
@@ -236,9 +243,9 @@ function HG(L,v,B,BG){
     dot(cx,cy,r){const r2=r*(1+v(.25)),x=X(cx+v(.15)*r),y=cy+v(.15)*r;return '<circle cx="'+x+'" cy="'+y+'" r="'+r2+'" fill="currentColor" data-dot="1" data-box="'+box(x-r2,y-r2,x+r2,y+r2,1)+'"/>'},
     semi(cx,cy,r0,dir,b){const r=r0*(1+v(.07)),c=C(X(cx)),rx=Math.max(1,Math.round(r*k)),yb=E(cy),edge=E(cy-dir*(r+h)),ry=Math.max(1,Math.abs(yb-edge)-h);return semiPath(c,yb,rx,ry,dir,b)},
     wave(x,y,seg,amp,n,b){const x0=E(X(x)),y0=C(y),sg=Math.max(2,Math.round(seg*k)),pk=Math.max(1,Math.round(amp/2));let d='M'+x0+' '+y0;
-      if(L.box){const hh=pk/0.75;for(let i=0;i<n;i++){const s2=(i%2?hh:-hh);d+='c0 '+f2(s2)+' '+sg+' '+f2(s2)+' '+sg+' 0'}}
+      if(L.box){const hh=pk*4/3;for(let i=0;i<n;i++){const s2=(i%2?hh:-hh);d+='c'+f2(sg*0.24)+' '+f2(s2)+' '+f2(sg*0.76)+' '+f2(s2)+' '+sg+' 0'}}
       else for(let i=0;i<n;i++){const a=2*Math.max(1,Math.round(pk*(1+v(.3))))*(i%2?1:-1)/2*2;d+='q'+(sg/2)+' '+a+' '+sg+' 0'}
-      return '<path d="'+d+'"'+B(b)+' data-v="1"'+F+'/>'},
+      return '<path d="'+d+'"'+B(b)+' data-v="1"'+F+(L.box?' data-sq="1"':'')+'/>'},
     plus(x,y,r){const cx=C(X(x)),cy=C(y),l=r*(1+v(.3)),rt=r*(1+v(.3)),u=r*(1+v(.35)),dn=r*(1+v(.55));
       return '<path d="M'+E(cx-l)+' '+cy+'H'+E(cx+rt)+'M'+cx+' '+E(cy-u)+'V'+E(cy+dn)+'" data-v="1" data-nb="1"'+F+'/>'},
     eye(cx,cy,w0,ir0){const ww=w0*(1+v(.07)),ir=ir0*(1+v(.1)),c=C(X(cx)),y=C(cy),xl=C(X(cx-ww/2)),xr=C(X(cx+ww/2)),pk=Math.max(1,Math.round(ww*0.43*(1+v(.08))/2)),q=2*pk;
@@ -495,10 +502,10 @@ function build(id,L,extra){
   const k=L.k,g=L.snap?1:0,go=g&&(Math.round(L.w)%2)?0.5:0,SN=(v,st)=>g?(st===g?Math.round((v-go)/st)*st+go:Math.round(v/st)*st):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
   for(const el of [...meas.children]){
     const b=L.gap>0?(el.getAttribute('data-b')||''):'';
-    if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
-    if(el.tagName==='path'&&L.snap===2){let d0=el.getAttribute('d');if(Rv)d0=jitterPath(d0,Rv,0.8*L.vary);paths.push({d:lockRaw(txPath(d0,k),L.w),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
+    if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
+    if(el.tagName==='path'&&L.snap===2){let d0=el.getAttribute('d');if(Rv)d0=jitterPath(d0,Rv,0.8*L.vary);paths.push({d:lockRaw(txPath(d0,k),L.w),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
     if(el.tagName==='path'){let d0=el.getAttribute('d');if(Rv&&!el.hasAttribute('data-v'))d0=jitterPath(d0,Rv,0.8*L.vary);let d1;if(el.hasAttribute('data-c')){const c0=+el.getAttribute('data-c'),dx=(24+(c0-24)*k)-c0;d1=numWalk(d0,(U,rel,p,n)=>rel?p:U==='V'?p:U==='H'?[p[0]+dx]:p.map((v,j)=>j%2===0?v+dx:v))}else d1=txPath(d0,k);
-      if(g)d1=snapPath(d1,g,go);paths.push({d:d1,b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
+      if(g)d1=snapPath(d1,g,go);paths.push({d:d1,b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb'),sq:el.hasAttribute('data-sq')});continue}
     if(el.tagName!=='circle')continue;
     if(el.hasAttribute('data-box')){const[L0,T0,R0,B0]=el.getAttribute('data-box').split(' ').map(Number),mx=(L0+R0)/2,my=(T0+B0)/2;
       if(el.getAttribute('fill')==='currentColor'){
@@ -529,7 +536,7 @@ function build(id,L,extra){
       if(len-n*g>2){dash=m==='s'?'0 '+f2(g)+' '+f2(len)+' '+f2(len):m==='e'?f2(len-g)+' '+f2(len):'0 '+f2(g)+' '+f2(len-2*g)+' '+f2(len);if(m!=='e')s0=g;if(m!=='s')e0=len-g}
     }
     let mk='',dd=d,VA=s0,VB=e0;
-    if(L.axis&&L.cap==='butt'&&!/z/i.test(d)&&len>3&&!(L.lump||L.pinch||L.nub||L.soft||L.over)){
+    if(L.axis&&!p.sq&&L.cap==='butt'&&!/z/i.test(d)&&len>3&&!(L.lump||L.pinch||L.nub||L.soft||L.over)){
       const sR=s0===0,eR=e0===len,es=endInfo(t,s0,1,L),ee=endInfo(t,e0,-1,L);
       if(es||ee){
         const pre=es&&sR?es.ext:0;
