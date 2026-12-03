@@ -271,7 +271,7 @@ function lockRaw(d,w){
 
 /* ---------- glyph registry ---------- */
 const A=[];
-const add=(id,nm,g,m,f)=>A.push({id,nm,g,m,f});
+const add=(id,nm,g,m,f,o)=>A.push(Object.assign({id,nm,g,m,f},o||{}));
 add('circle','Circle','Grammar','Here',h=>h.ring(24,24,11));
 add('cup','Open square','Grammar','A place',()=>'<path d="M13 13V35H35V13"/>');
 add('tri','Triangle','Grammar','A story',h=>h.tri(24,12,26,23));
@@ -316,7 +316,11 @@ add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,3
 add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
 /* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
 add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L32 8"/>'+h.ring(15,32,5)+h.ring(33,32,5));
-add('v-logo','Vagrants V','Pages','Trial run',h=>'<path d="M8 20H40"/><path d="M11 12L24 36L37 12"/>');
+/* the Vagrants V, measured off the brand mark: a narrow, steep V with a blunt tip, crossed by a long bar sitting just
+   above the V's middle. The diamond version sits it in the mark's wide diamond. Neither is condensed, so the mark keeps
+   its own proportions in every style. */
+add('v-logo','Vagrants V','Pages','Mark',()=>'<path d="M4.3 22.8H43.7"/><path d="M16.35 9.3L23.3 36.5H24.7L31.65 9.3"/>',{nk:1});
+add('v-diamond','Vagrants V','Pages','Mark, diamond',()=>'<path d="M24 6.8L43.8 24L24 41.2L4.2 24Z"/><path d="M9.9 24.5H38.1"/><path d="M18.4 14.6L23.5 34.4H24.5L29.6 14.6"/>',{nk:1});
 add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
 add('spur-ring','Circle with the G spur','Study','Flagged',h=>h.ring(24,23,11)+'<path d="M28.6 32.6L32.6 39.5"/>');
@@ -499,6 +503,7 @@ const snapPath=(d,g,off)=>numWalk(d,(U,rel,p,n)=>{off=rel?0:(off||0);const sn=(v
 /* jitter for plain-line parts (arrow, cup, rays, lines) when Vary is on */
 const jitterPath=(d,Rv,a)=>numWalk(d,(U,rel,p,n)=>{const j=()=>(Rv()*2-1)*a;if(rel)return p;if(U==='A')return[...p.slice(0,5),p[5]+j(),p[6]+j()];return p.map(v=>v+j())});
 function build(id,L,extra){
+  if(G[id].nk&&L.k!==1)L=Object.assign({},L,{k:1});
   /* on the grid: whole-unit weight, and centerlines offset by half a unit for odd weights so stroke edges land on whole units */
   if(L.snap)L=Object.assign({},L,{w:Math.max(1,Math.round(L.w))});
   if(L.snap===2)L=Object.assign({},L,{lump:0,pinch:0,nub:0,wob:0,bend:0,lean:0,over:0,taper:0,nib:0});
