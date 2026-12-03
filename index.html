@@ -285,9 +285,11 @@ add('arc','Arc','Grammar','Around',h=>h.semi(24,31,14,1));
 add('diamond','Diamond','Grammar','Quiet',()=>'<path d="M24 10L36 24L24 38L12 24Z"/>');
 add('dot','Dot','Grammar','A person',h=>h.dot(24,24,4));
 add('rays','Rays','Grammar','Spark',()=>'<path d="M24 11V22M12.5 16L18 23M35.5 16L30 23"/>');
+/* safe: the base of the old safe-camp sign (a bar over a crossing), borrowed into the grammar */
+add('safe','Safe','Grammar','Rest',()=>'<path d="M10 38L38 10H10L38 38"/>');
 
-/* home / studio: the historical safe-camp sign (a borrowed mark) */
-add('safe-camp','Home / studio','Pages','Safe camp',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
+/* home / studio: safe + two people, "two people, safe" (the old safe-camp sign) */
+add('safe-camp','Home / studio','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
 /* work: two stories over the ground, their bases meeting in the middle */
 add('work','Work','Pages','Main',h=>'<path d="M6 38H42"/>'+h.tri(17.5,13,17,18)+h.tri(32.5,19,13,12));
 add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5));
