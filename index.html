@@ -370,7 +370,7 @@ function rrect(cx,cy,W,Hh,mode){
   return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
 }
 let MID=0;
-const NORM_SKIP=new Set(['dot','plus','rays']),NADJ={},LASTN={};
+const NORM_SKIP=new Set(['dot','plus','rays','safe-camp']),NADJ={},LASTN={};
 /* level cuts: an angled stroke ends on a horizontal or vertical line, never square to itself */
 function endInfo(t,at,dir,L){
   const E=t.getPointAtLength(at),P=t.getPointAtLength(at+dir*0.5),l=Math.hypot(E.x-P.x,E.y-P.y);if(!l)return null;
