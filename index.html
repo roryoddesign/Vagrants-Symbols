@@ -74,6 +74,7 @@ button.pill:hover{border-color:var(--ink)}
 .strip svg{width:36px;height:36px}
 .strip .sep{width:1px;background:var(--line);margin:6px 6px;flex:none}
 @media (max-width:900px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto 60vh auto auto;height:auto}.panel{grid-row:auto;grid-column:1;border-left:0;border-top:1px solid var(--line)}.top{grid-column:1}}
+svg{overflow:visible}
 #meas{position:absolute;left:-9999px;top:0;width:48px;height:48px;visibility:hidden}
 </style>
 </head>
@@ -114,6 +115,7 @@ button.pill:hover{border-color:var(--ink)}
       <div class="row"><span>Weight</span><input type="range" data-k="w" min="1.5" max="7" step="0.05"><input type="number" data-k="w" step="0.05"></div>
       <div class="row"><span>Condense</span><input type="range" data-k="k" min="0.6" max="1" step="0.01"><input type="number" data-k="k" step="0.01"></div>
       <div class="row"><span>Rounds</span><select data-k="round" style="grid-column:2/4"><option value="circle">Circle</option><option value="stadium">Stadium</option><option value="rail">Railroad G</option><option value="square">Squared</option><option value="dharma">Dharma</option></select></div>
+      <label class="chk"><input type="checkbox" data-k="norm" data-on="48">Fill to 48 (same line weight)</label>
       <div class="chks"><label class="chk"><input type="checkbox" data-k="dot">Square people</label><label class="chk"><input type="checkbox" data-k="box">Squared waves</label></div></div></details>
 
     <details class="sec"><summary>Ends + joins</summary><div class="sbody">
@@ -308,17 +310,12 @@ add('arrow-up','Arrow up','UI','Arrows',h=>h.ring(24,34,6.75)+'<path d="M24 27.2
 add('arrow-down','Arrow down','UI','Arrows',h=>h.ring(24,14,6.75)+'<path d="M24 20.75V40.75M17 33.75L24 40.75L31 33.75"/>');
 add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="M20.77 27.23L36 12M26 12H36V22"/>');
 add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
-/* menu = Good road to follow; close = the same sign plus a second top-to-bottom slash leaning the other way, a touch shallower than a straight mirror */
-add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
-add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37M32 11L16 37"/>');
+/* menu: a circle with two lines running through it (the hamburger, in our grammar). close: the same circle with an X through it */
+add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M10 20.5H38M10 27.5H38"/>');
+add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M13.5 13.5L34.5 34.5M34.5 13.5L13.5 34.5"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
-/* testimonials, "kind words from good friends" (trials)
-   1 · friends send a spark to us: two people, rays, and us in the middle
-   2 · friends together, giving off a spark: rays over an arc with two people under it (a cousin of About)
-   3 · someone's spark reaches us: one person, rays fanning out toward us */
-add('kind-words-1','Kind words','Pages','1 · Sparks to us',h=>h.dot(5,24,2.6)+h.dot(43,24,2.6)+h.ring(24,24,5.5)+'<path d="M9.5 24H13M10 19L13 20.8M10 29L13 27.2M38.5 24H35M38 19L35 20.8M38 29L35 27.2"/>');
-add('kind-words-2','Kind words','Pages','2 · Friends together',h=>h.semi(24,35,13,1)+h.dot(18.5,31.5,2.8)+h.dot(29.5,31.5,2.8)+'<path d="M24 8V15M14 11L18 16.5M34 11L30 16.5"/>');
-add('kind-words-3','Kind words','Pages','3 · A kind word',h=>h.dot(8,24,3)+h.ring(36,24,6.5)+'<path d="M13.5 24H22.5M13.5 20L22 16M13.5 28L22 32"/>');
+/* kind words (testimonials): friends together, giving off a spark: rays over an arc with two people under it */
+add('kind-words','Kind words','Pages','Main',h=>h.semi(24,35,13,1)+h.dot(18.5,31.5,2.8)+h.dot(29.5,31.5,2.8)+'<path d="M24 8V15M14 11L18 16.5M34 11L30 16.5"/>');
 /* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
 add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L32 8"/>'+h.ring(15,32,5)+h.ring(33,32,5));
 /* the Vagrants V, measured off the brand mark: a narrow, steep V with a blunt tip, crossed by a long bar sitting just
@@ -372,6 +369,7 @@ function rrect(cx,cy,W,Hh,mode){
   return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
 }
 let MID=0;
+const NORM_SKIP=new Set(['dot','plus','rays']),NADJ={},LASTN={};
 /* level cuts: an angled stroke ends on a horizontal or vertical line, never square to itself */
 function endInfo(t,at,dir,L){
   const E=t.getPointAtLength(at),P=t.getPointAtLength(at+dir*0.5),l=Math.hypot(E.x-P.x,E.y-P.y);if(!l)return null;
@@ -528,9 +526,34 @@ function build(id,L,extra){
   if(G[id].nk&&L.k!==1)L=Object.assign({},L,{k:1});
   /* on the grid: whole-unit weight, and centerlines offset by half a unit for odd weights so stroke edges land on whole units */
   if(L.snap)L=Object.assign({},L,{w:Math.max(1,Math.round(L.w))});
+  /* fill to size wants exact extents, so anchors stay off the grid (the weight is still rounded to a whole unit) */
+  if(L.norm&&L.snap===1&&!NORM_SKIP.has(id))L=Object.assign({},L,{snap:0});
   if(L.snap===2)L=Object.assign({},L,{lump:0,pinch:0,nub:0,wob:0,bend:0,lean:0,over:0,taper:0,nib:0});
-  const vs=L.vseedOverride!=null?L.vseedOverride:((L.vseeds||{})[id]||0),Rv=(L.vary>0&&vs>0)?rng(hash(id+'#'+vs)):null;
-  meas.innerHTML=G[id].f(H(L,Rv));
+  const vs=L.vseedOverride!=null?L.vseedOverride:((L.vseeds||{})[id]||0),mkRv=()=>(L.vary>0&&vs>0)?rng(hash(id+'#'+vs)):null;
+  let raw=G[id].f(H(L,mkRv()));
+  /* fill to size: scale the drawing (not the line) so the glyph's outline fills the target, then draw the line at the
+     same weight as every other glyph. Dot, Plus and Rays keep their natural size. */
+  if(L.norm&&!NORM_SKIP.has(id)){
+    meas.innerHTML=raw;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(const el of meas.children){const b=el.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);y1=Math.max(y1,b.y+b.height)}
+    const dw=(x1-x0)*L.k,dh=y1-y0,adj=NADJ[id]||{cx:L.w,cy:L.w},T=L.norm;
+    const s=Math.min(dw>0.01?(T-adj.cx)/dw:1e9,dh>0.01?(T-adj.cy)/dh:1e9),mx=(x0+x1)/2,my=(y0+y1)/2,SX=x=>24+(x-mx)*s,SY=y=>24+(y-my)*s;
+    LASTN[id]={dw,dh,s,adj:{cx:adj.cx,cy:adj.cy}};
+    const h0=H(L,mkRv()),tag=o=>o.replace(/<path /g,'<path data-n="1" ');
+    const hp={w:h0.w,
+      tri:(cx,top,w,h,b)=>tag(h0.tri(SX(cx),SY(top),w*s,h*s,b)),
+      ring:(cx,cy,r)=>h0.ring(SX(cx),SY(cy),r*s),
+      dot:(cx,cy,r)=>h0.dot(SX(cx),SY(cy),r),
+      semi:(cx,cy,r,dir,b)=>tag(h0.semi(SX(cx),SY(cy),r*s,dir,b)),
+      wave:(x,y,seg,amp,n,b)=>tag(h0.wave(SX(x),SY(y),seg*s,amp*s,n,b)),
+      plus:(x,y,r)=>tag(h0.plus(SX(x),SY(y),r*s)),
+      eye:(cx,cy,w0,ir0)=>tag(h0.eye(SX(cx),SY(cy),w0*s,ir0*s))};
+    meas.innerHTML=G[id].f(hp);
+    for(const el of meas.querySelectorAll('path:not([data-n])'))el.setAttribute('d',numWalk(el.getAttribute('d'),(U,rel,q)=>{
+      if(U==='A')return[q[0]*s,q[1]*s,q[2],q[3],q[4],rel?q[5]*s:SX(q[5]),rel?q[6]*s:SY(q[6])];
+      if(rel)return q.map(v=>v*s);if(U==='H')return[SX(q[0])];if(U==='V')return[SY(q[0])];return q.map((v,j)=>j%2===0?SX(v):SY(v))}));
+    raw=meas.innerHTML}
+  meas.innerHTML=raw;const Rv=mkRv();
   const k=L.k,g=L.snap?1:0,go=g&&(Math.round(L.w)%2)?0.5:0,SN=(v,st)=>g?(st===g?Math.round((v-go)/st)*st+go:Math.round(v/st)*st):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
   for(const el of [...meas.children]){
     const b=L.gap>0?(el.getAttribute('data-b')||''):'';
@@ -677,7 +700,7 @@ function pickMark(){let on=null;$('strip').querySelectorAll('button').forEach(b=
   if(on){on.scrollIntoView({block:'nearest',inline:'nearest'});if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.strip'))on.focus({preventScroll:true})}}
 
 /* ---- controls ---- */
-const KEYS=['cr','cro','cri','apex','join','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
+const KEYS=['norm','cr','cro','cri','apex','join','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
 function sync(){
   document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?(el.tagName==='SELECT'&&k!=='snap'?el.value:0):String(v)});
   $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]==null?0:S[k])===(o[k]==null?0:o[k]))+'">'+n+'</button>').join('');
@@ -690,9 +713,9 @@ function favicon(){const v=build('v-logo',S,' x="6" y="6" width="36" height="36"
   $('fav').href='data:image/svg+xml,'+encodeURIComponent(icon)}
 const LV_MATCH=l=>['w','k','round','dot','box','gap','axis','cap'].every(k=>l[k]===S[k]);
 let raf=0;
-function redraw(full){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
+function redraw(full){for(const k in NADJ)delete NADJ[k];cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
 document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
-  const k=el.dataset.k;let v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?(k==='snap'?parseFloat(el.value):el.value):parseFloat(el.value);if(typeof v==='number'&&isNaN(v))return;
+  const k=el.dataset.k;let v=el.type==='checkbox'?(el.dataset.on?(el.checked?+el.dataset.on:0):el.checked):el.tagName==='SELECT'?(k==='snap'?parseFloat(el.value):el.value):parseFloat(el.value);if(typeof v==='number'&&isNaN(v))return;
   S[k]=v;S.id='custom';redraw(true);
 }));
 document.addEventListener('click',e=>{
@@ -870,16 +893,27 @@ async function exactOutline(id,col){
   const rule='evenodd';
   return {svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><path fill="'+col+'" fill-rule="'+rule+'" d="'+d+'"/></svg>',anchors,d,rule,boxes:[]};
 }
+/* fill to size, exactly: measure the finished outline and nudge until its longest side is the target (grid snapping
+   and mitered tips make the first guess land a little off) */
 async function simplified(id,col){
+  if(!S.norm||NORM_SKIP.has(id))return simplified0(id,col);
+  const T=S.norm,bb=d=>{const t=document.createElementNS(NS,'path');t.setAttribute('d',d);meas.appendChild(t);const b=t.getBBox();t.remove();return b};
+  let best=null;
+  for(let i=0;i<6;i++){const r=await simplified0(id,col);if(!r.d)return r;const b=bb(r.d),m=Math.max(b.width,b.height),e=Math.abs(m-T);
+    if(!best||e<best.e)best={r,e};if(e<0.12)break;
+    const n=LASTN[id],a=Object.assign({},n.adj);if(b.width>=b.height)a.cx+=b.width-T;else a.cy+=b.height-T;NADJ[id]=a}
+  return best.r}
+async function simplified0(id,col){
   if(!isHand(S)){try{return await exactOutline(id,col)}catch(e){console.warn('exact export unavailable, tracing instead',e)}}
   return traced(id,col)}
 async function traced(id,col){
-  const res=1200,raw=build(id,S,' width="'+res+'" height="'+res+'"').replace(/currentColor/g,'#000');
+  /* trace a window with a 6-unit margin so a glyph that fills the box is never clipped */
+  const res=1500,raw=build(id,S,' width="'+res+'" height="'+res+'"').replace(/currentColor/g,'#000').replace('viewBox="0 0 48 48"','viewBox="-6 -6 60 60"');
   const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw)});
   const cv=document.createElement('canvas');cv.width=cv.height=res;const cx=cv.getContext('2d');cx.drawImage(img,0,0,res,res);
   const data=cx.getImageData(0,0,res,res).data,a=new Float32Array(res*res);for(let i=0;i<res*res;i++)a[i]=data[i*4+3]/255;
-  const sc=48/res,P=p=>f2(p[0])+' '+f2(p[1]);let d='',anchors=0,boxes=[];
-  let loops=contours(a,res,res,0.5).map(l=>l.map(p=>[(p[0]+0.5)*sc,(p[1]+0.5)*sc]));
+  const sc=60/res,P=p=>f2(p[0])+' '+f2(p[1]);let d='',anchors=0,boxes=[];
+  let loops=contours(a,res,res,0.5).map(l=>l.map(p=>[(p[0]+0.5)*sc-6,(p[1]+0.5)*sc-6]));
   /* fit each element (an outer outline plus its holes) so its top, bottom and sides sit on whole grid lines */
   if(false){ /* grid fitting removed: exports trace the viewport exactly */
     const area=l=>{let A=0;for(let i=0;i<l.length;i++){const p=l[i],q=l[(i+1)%l.length];A+=p[0]*q[1]-q[0]*p[1]}return A/2};
@@ -987,7 +1021,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
   if(e.key===']'||e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='['||e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='='||e.key==='+'){Z.s=Math.min(40,Z.s*1.25);stage()}if(e.key==='-'){Z.s=Math.max(0.5,Z.s/1.25);stage()}if(e.key==='0'){Z={s:1,cx:24,cy:24};stage()}});
 window.addEventListener('resize',stage);
 
-S.vary=0;S.vseeds={};S.cr=false;Object.assign(S,DUDES[1][1]);S.id='custom';
+S.vary=0;S.vseeds={};S.cr=false;Object.assign(S,DUDES[1][1]);S.norm=48;S.id='custom';
 pickMark();redraw(true);
 })();
 </script>
