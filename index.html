@@ -189,8 +189,8 @@ function H(L,Rv){
   const br=L.gap>0,B=b=>b?' data-b="'+b+'"':'',BG=b=>B(b)+' data-g="1"',V=' data-v="1"';
   /* variation: each part instance gets its own small differences when Vary is on */
   const v=a=>Rv?(Rv()*2-1)*a*(L.vary||0):0;
-  if(L.snap===2)return HG(L,v,B,BG);
-  return {
+  if(L.snap===2)return Object.assign(HG(L,v,B,BG),{w:L.w});
+  return {w:L.w,
     tri(cx,top,w,h,b){const base=top+h,w2=w*(1+v(.12)),h2=h*(1+v(.1)),ax=cx+v(.12)*w,t2=base-h2,t=L.apex*(w2/26)/2;
       return '<path d="'+(t>0?'M'+f2(ax-t)+' '+f2(t2)+'H'+f2(ax+t):'M'+f2(ax)+' '+f2(t2))+'L'+f2(cx+w2/2)+' '+base+'H'+f2(cx-w2/2)+'Z"'+B(b)+V+'/>'},
     ring(cx,cy,r){const r2=r*(1+v(.1));return '<circle cx="'+f2(cx+v(.06)*r)+'" cy="'+f2(cy+v(.06)*r)+'" r="'+f2(r2)+'"/>'},
@@ -320,7 +320,22 @@ add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L3
    above the V's middle. The diamond version sits it in the mark's wide diamond. Neither is condensed, so the mark keeps
    its own proportions in every style. */
 add('v-logo','Vagrants V','Pages','Mark',()=>'<path d="M4.3 22.8H43.7"/><path d="M16.35 9.3L23.3 36.5H24.7L31.65 9.3"/>',{nk:1});
-add('v-diamond','Vagrants V','Pages','Mark, diamond',()=>'<path d="M24 6.8L43.8 24L24 41.2L4.2 24Z"/><path d="M9.9 24.5H38.1"/><path d="M18.4 14.6L23.5 34.4H24.5L29.6 14.6"/>',{nk:1});
+/* diamond V: the V and bar size themselves from the line weight so the clear space to the diamond is the same
+   (a little over half a line weight) at the bar ends, the arm tops and the tip, in every style */
+function vMark(h){
+  /* the diamond grows to the edge of the box (its side points are mitered, so they reach about 0.76 of a weight past the line) */
+  const w=h.w,A=23.6-0.76*w,B=A*0.869,c=24,n=Math.sqrt(1/(A*A)+1/(B*B)),P=0.6*w+0.4,sl=0.2576,ft=0.5,
+    clr=(x,y)=>(1-Math.abs(x)/A-Math.abs(y)/B)/n-w/2,
+    tipC=(H,yc)=>clr(ft+w*0.35,yc+H/2+w/2),topC=(H,yc)=>clr(ft+sl*H+w*0.52,yc-H/2);
+  /* for a height, slide the V up or down until top and tip clearances match; then find the height where that clearance is P */
+  const bal=H=>{let lo=-8,hi=8;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(tipC(H,m)>topC(H,m))lo=m;else hi=m}return (lo+hi)/2};
+  let lo=4,hi=34;for(let i=0;i<40;i++){const m=(lo+hi)/2,yc=bal(m);if(Math.min(tipC(m,yc),topC(m,yc))>P)lo=m;else hi=m}
+  const H=lo,yc=bal(H),y0=c+yc,top=y0-H/2,tip=y0+H/2,tw=ft+sl*H;
+  /* bar: as long as it can be while keeping the same clear space at its corners */
+  let a=0,b=A;for(let i=0;i<40;i++){const m=(a+b)/2;if(clr(m,Math.abs(yc)+w/2)>P)a=m;else b=m}
+  const f=v=>Math.round(v*100)/100,F=' data-fin="1"';
+  return '<path d="M24 '+f(c-B)+'L'+f(c+A)+' 24L24 '+f(c+B)+'L'+f(c-A)+' 24Z"'+F+'/><path d="M'+f(c-a)+' '+f(y0)+'H'+f(c+a)+'"'+F+'/><path d="M'+f(c-tw)+' '+f(top)+'L'+f(c-ft)+' '+f(tip)+'H'+f(c+ft)+'L'+f(c+tw)+' '+f(top)+'"'+F+'/>'}
+add('v-diamond','Vagrants V','Pages','Mark, diamond',vMark,{nk:1});
 add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
 add('spur-ring','Circle with the G spur','Study','Flagged',h=>h.ring(24,23,11)+'<path d="M28.6 32.6L32.6 39.5"/>');
