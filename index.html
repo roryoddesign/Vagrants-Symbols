@@ -299,8 +299,9 @@ add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="
 add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
 add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
-add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 29V18H38V29M23 18L36 10"/>'+h.ring(14,31,4)+h.ring(34,31,4));
-add('v-logo','Vagrants V','Pages','Trial run',h=>'<path d="M8 20H40"/><path d="M13 12L22 35H26L35 12"/>');
+/* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
+add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L32 8"/>'+h.ring(15,32,5)+h.ring(33,32,5));
+add('v-logo','Vagrants V','Pages','Trial run',h=>'<path d="M8 20H40"/><path d="M11 12L24 36L37 12"/>');
 add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
 add('spur-ring','Circle with the G spur','Study','Flagged',h=>h.ring(24,23,11)+'<path d="M28.6 32.6L32.6 39.5"/>');
