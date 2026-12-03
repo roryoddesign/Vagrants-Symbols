@@ -227,7 +227,7 @@ function H(L,Rv){
       const P=(dx,dy)=>f2(x+dx*c-dy*sn)+' '+f2(y+dx*sn+dy*c);
       return '<path d="M'+P(-l,0)+'L'+P(rt,0)+'M'+P(0,-u)+'L'+P(0,dn)+'"'+V+RG+'/>';
     },
-    eye(cx,cy,w0,ir0){const w=w0*(1+v(.07)),ir=ir0*(1+v(.1)),h=w*0.43*(1+v(.08));return '<path d="M'+f2(cx-w/2)+' '+cy+'Q'+cx+' '+f2(cy-h)+' '+f2(cx+w/2)+' '+cy+'Q'+cx+' '+f2(cy+h)+' '+f2(cx-w/2)+' '+cy+'Z"'+V+'/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir)+'" data-round="1"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir*0.3)+'" fill="currentColor"/>'}
+    eye(cx,cy,w0,ir0){ir0*=0.8;const w=w0*(1+v(.07)),ir=ir0*(1+v(.1)),h=w*0.43*(1+v(.08));return '<path d="M'+f2(cx-w/2)+' '+cy+'Q'+cx+' '+f2(cy-h)+' '+f2(cx+w/2)+' '+cy+'Q'+cx+' '+f2(cy+h)+' '+f2(cx-w/2)+' '+cy+'Z"'+V+'/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir)+'" data-round="1"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir*0.3)+'" fill="currentColor"/>'}
   };
 }
 
@@ -254,7 +254,7 @@ function HG(L,v,B,BG){
       return '<path d="'+d+'"'+B(b)+' data-v="1"'+F+(L.box?' data-sq="1"':'')+'/>'},
     plus(x,y,r){const cx=C(X(x)),cy=C(y),l=r*(1+v(.3)),rt=r*(1+v(.3)),u=r*(1+v(.35)),dn=r*(1+v(.55));
       return '<path d="M'+E(cx-l)+' '+cy+'H'+E(cx+rt)+'M'+cx+' '+E(cy-u)+'V'+E(cy+dn)+'" data-v="1" data-nb="1"'+F+'/>'},
-    eye(cx,cy,w0,ir0){const ww=w0*(1+v(.07)),ir=ir0*(1+v(.1)),c=C(X(cx)),y=C(cy),xl=C(X(cx-ww/2)),xr=C(X(cx+ww/2)),pk=Math.max(1,Math.round(ww*0.43*(1+v(.08))/2)),q=2*pk;
+    eye(cx,cy,w0,ir0){ir0*=0.8;const ww=w0*(1+v(.07)),ir=ir0*(1+v(.1)),c=C(X(cx)),y=C(cy),xl=C(X(cx-ww/2)),xr=C(X(cx+ww/2)),pk=Math.max(1,Math.round(ww*0.43*(1+v(.08))/2)),q=2*pk;
       const pr=ir*0.3;
       return '<path d="M'+xl+' '+y+'Q'+c+' '+(y-q)+' '+xr+' '+y+'Q'+c+' '+(y+q)+' '+xl+' '+y+'Z" data-v="1"'+F+'/><circle cx="'+c+'" cy="'+y+'" r="'+ir+'" data-round="1" data-box="'+box(c-ir*k-h,y-ir-h,c+ir*k+h,y+ir+h,w+2)+'"/><circle cx="'+c+'" cy="'+y+'" r="'+pr+'" fill="currentColor" data-box="'+box(c-pr,y-pr,c+pr,y+pr,1)+'"/>'}
   };
