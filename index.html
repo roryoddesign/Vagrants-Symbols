@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vagrants — Glyph Workbench</title>
+<link rel="icon" id="fav" type="image/svg+xml" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--disp:'Railroad Gothic','Railroad Gothic ATF','League Gothic',Impact,sans-serif;--text:'Freight Text Pro','FreightText Pro','Newsreader',Georgia,serif;--mono:'Roboto Mono',ui-monospace,monospace;
+:root{--disp:'Dharma Gothic E','Dharma Gothic M','Dharma Gothic','Railroad Gothic','Railroad Gothic ATF','League Gothic',Impact,sans-serif;--text:'Freight Text Pro','FreightText Pro','Newsreader',Georgia,serif;--mono:'Roboto Mono',ui-monospace,monospace;
   --bg:#DCDCDC;--ink:#141414;--muted:rgba(20,20,20,.62);--line:rgba(20,20,20,.18);--card:rgba(20,20,20,.04)}
 body.dark{--bg:#141414;--ink:#DCDCDC;--muted:rgba(220,220,220,.6);--line:rgba(220,220,220,.15);--card:rgba(220,220,220,.035)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -111,7 +112,7 @@ button.pill:hover{border-color:var(--ink)}
     <details class="sec"><summary>Shape</summary><div class="sbody">
       <div class="row"><span>Weight</span><input type="range" data-k="w" min="1.5" max="7" step="0.05"><input type="number" data-k="w" step="0.05"></div>
       <div class="row"><span>Condense</span><input type="range" data-k="k" min="0.6" max="1" step="0.01"><input type="number" data-k="k" step="0.01"></div>
-      <div class="row"><span>Rounds</span><select data-k="round" style="grid-column:2/4"><option value="circle">Circle</option><option value="stadium">Stadium</option><option value="rail">Railroad G</option><option value="square">Squared</option></select></div>
+      <div class="row"><span>Rounds</span><select data-k="round" style="grid-column:2/4"><option value="circle">Circle</option><option value="stadium">Stadium</option><option value="rail">Railroad G</option><option value="square">Squared</option><option value="dharma">Dharma</option></select></div>
       <div class="chks"><label class="chk"><input type="checkbox" data-k="dot">Square people</label><label class="chk"><input type="checkbox" data-k="box">Squared waves</label></div></div></details>
 
     <details class="sec"><summary>Ends + joins</summary><div class="sbody">
@@ -193,8 +194,8 @@ function H(L,Rv){
     ring(cx,cy,r){const r2=r*(1+v(.1));return '<circle cx="'+f2(cx+v(.06)*r)+'" cy="'+f2(cy+v(.06)*r)+'" r="'+f2(r2)+'"/>'},
     dot(cx,cy,r){return '<circle cx="'+f2(cx+v(.15)*r)+'" cy="'+f2(cy+v(.15)*r)+'" r="'+f2(r*(1+v(.25)))+'" fill="currentColor" data-dot="1"/>'},
     semi(cx,cy,r0,dir,b){const r=f2(r0*(1+v(.07)));
-      if(L.round!=='rail'&&L.round!=='square')return '<path d="M'+f2(cx-r)+' '+cy+'A'+r+' '+r+' 0 0 '+(dir>0?1:0)+' '+f2(cx+r)+' '+cy+'"'+BG(b)+V+'/>';
-      const rail=L.round==='rail',rr=rail?r:r*0.45,kp=rail?0.7:0.62,s=dir,yl=cy-s*(r-rr),yt=cy-s*r,q=kp*rr;
+      if(!SEMI[L.round])return '<path d="M'+f2(cx-r)+' '+cy+'A'+r+' '+r+' 0 0 '+(dir>0?1:0)+' '+f2(cx+r)+' '+cy+'"'+BG(b)+V+'/>';
+      const rr=r*SEMI[L.round][0],kp=SEMI[L.round][1],s=dir,yl=cy-s*(r-rr),yt=cy-s*r,q=kp*rr;
       const leg=r-rr>0.01;
       return '<path d="M'+f2(cx-r)+' '+cy+(leg?'V'+f2(yl):'')+'C'+f2(cx-r)+' '+f2(yl-s*q)+' '+f2(cx-r+rr-q)+' '+f2(yt)+' '+f2(cx-r+rr)+' '+f2(yt)+'H'+f2(cx+r-rr)+'C'+f2(cx+r-rr+q)+' '+f2(yt)+' '+f2(cx+r)+' '+f2(yl-s*q)+' '+f2(cx+r)+' '+f2(yl)+(leg?'V'+cy:'')+'"'+BG(b)+V+'/>';
     },
@@ -224,12 +225,13 @@ function HG(L,v,B,BG){
   const w=L.w,h=w/2,o=(w%2)/2,k=L.k,X=x=>24+(x-24)*k,C=x=>Math.round(x-o)+o,E=x=>Math.round(x),F=' data-fin="1"';
   const box=(x0,y0,x1,y1,min)=>{let L0=E(x0),R0=E(x1),T0=E(y0),B0=E(y1);if(R0-L0<min)R0=L0+min;if(B0-T0<min)B0=T0+min;return L0+' '+T0+' '+R0+' '+B0};
   const semiPath=(cx,cy,rx,ry,dir,b)=>{const s=dir,sw=s>0?1:0,yt=cy-s*ry;
-    if(L.round!=='rail'&&L.round!=='square')return '<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 '+sw+' '+(cx+rx)+' '+cy+'"'+BG(b)+F+'/>';
-    const rail=L.round==='rail',fx=rail?1:0.45,kp=rail?0.7:0.62,rrx=rx*fx,rry=ry*fx,yl=cy-s*(ry-rry),leg=ry-rry>0.01,P=(a,c)=>f2(a)+' '+f2(c);
+    if(!SEMI[L.round])return '<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 '+sw+' '+(cx+rx)+' '+cy+'"'+BG(b)+F+'/>';
+    const fx=SEMI[L.round][0],kp=SEMI[L.round][1],rrx=rx*fx,rry=ry*fx,yl=cy-s*(ry-rry),leg=ry-rry>0.01,P=(a,c)=>f2(a)+' '+f2(c);
     return '<path d="M'+P(cx-rx,cy)+(leg?'V'+f2(yl):'')+'C'+P(cx-rx,yl-s*kp*rry)+' '+P(cx-rx+rrx-kp*rrx,yt)+' '+P(cx-rx+rrx,yt)+'H'+f2(cx+rx-rrx)+'C'+P(cx+rx-rrx+kp*rrx,yt)+' '+P(cx+rx,yl-s*kp*rry)+' '+P(cx+rx,yl)+(leg?'V'+f2(cy):'')+'"'+BG(b)+F+'/>'};
   return {
     tri(cx,top,wd,ht,b){const base=top+ht,w2=wd*(1+v(.12)),h2=ht*(1+v(.1)),ax=C(X(cx+v(.12)*wd)),ay=C(base-h2),by=C(base),x1=C(X(cx-w2/2)),x2=C(X(cx+w2/2));
-      return '<path d="M'+ax+' '+ay+'L'+x2+' '+by+'H'+x1+'Z"'+B(b)+' data-v="1"'+F+'/>'},
+      const ta=L.apex?Math.max(1,Math.round(L.apex*(w2/26)*k/2)):0;
+      return '<path d="M'+(ta?(ax-ta)+' '+ay+'H'+(ax+ta):ax+' '+ay)+'L'+x2+' '+by+'H'+x1+'Z"'+B(b)+' data-v="1"'+F+'/>'},
     ring(cx,cy,r){const r2=r*(1+v(.1)),x=X(cx+v(.06)*r),y=cy+v(.06)*r;return '<circle cx="'+x+'" cy="'+y+'" r="'+r2+'" data-box="'+box(x-r2*k-h,y-r2-h,x+r2*k+h,y+r2+h,w+2)+'"/>'},
     dot(cx,cy,r){const r2=r*(1+v(.25)),x=X(cx+v(.15)*r),y=cy+v(.15)*r;return '<circle cx="'+x+'" cy="'+y+'" r="'+r2+'" fill="currentColor" data-dot="1" data-box="'+box(x-r2,y-r2,x+r2,y+r2,1)+'"/>'},
     semi(cx,cy,r0,dir,b){const r=r0*(1+v(.07)),c=C(X(cx)),rx=Math.max(1,Math.round(r*k)),yb=E(cy),edge=E(cy-dir*(r+h)),ry=Math.max(1,Math.abs(yb-edge)-h);return semiPath(c,yb,rx,ry,dir,b)},
@@ -320,7 +322,9 @@ function txPath(d,k){
   }
   return out.trim();
 }
-const RND={stadium:{f:.5,kp:.5523},rail:{f:.5,kp:.8},square:{f:.3,kp:.62}};
+const RND={stadium:{f:.5,kp:.5523},rail:{f:.5,kp:.8},square:{f:.3,kp:.62},dharma:{f:.4,kp:.78}};
+/* arcs: corner radius as a share of the arc's half-width, and how square the corner is */
+const SEMI={rail:[1,.7],square:[.45,.62],dharma:[.8,.78]};
 function rrect(cx,cy,W,Hh,mode){
   const m=RND[mode],r=W*m.f,q=r*m.kp,x=cx-W/2,y=cy-Hh/2,R=x+W,Bm=y+Hh,P=(a,b)=>f2(a)+' '+f2(b);
   return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
@@ -546,14 +550,15 @@ const g=(id,extra)=>build(id,S,extra||' aria-hidden="true"');
 const $=id=>document.getElementById(id);
 const DUDE_OFF={lump:0,pinch:0,nub:0,soft:0,over:0,lean:0};
 const DUDES=[['Off',Object.assign({},DUDE_OFF,{taper:0,wob:0,bend:0})],
-  ['Railroad',{cr:false,cro:2.45,cri:1.1,w:3.2,k:0.82,round:'circle',dot:false,box:false,cap:'butt',er:0.4,gap:2,axis:true,lump:0,pinch:0.2,nub:0,soft:0.4,over:0,lean:0,taper:0,nib:0,bend:0.35,wob:0,seed:0,snap:1}],
+  ['Railroad',{apex:0,join:'miter',cr:false,cro:2.45,cri:1.1,w:3.2,k:0.82,round:'circle',dot:false,box:false,cap:'butt',er:0.4,gap:2,axis:true,lump:0,pinch:0.2,nub:0,soft:0.4,over:0,lean:0,taper:0,nib:0,bend:0.35,wob:0,seed:0,snap:1}],
+  ['Dharma',{cr:false,w:4,k:0.82,round:'dharma',dot:true,box:true,cap:'butt',join:'miter',er:0,gap:0,axis:true,apex:2,lump:0,pinch:0,nub:0,soft:0,over:0,lean:0,taper:0,nib:0,bend:0,wob:0,seed:0,snap:1,vary:0}],
   ['Dudes',{w:2.7,k:0.84,round:'rail',dot:false,box:false,cap:'round',gap:2,axis:false,lump:0,pinch:0.24,nub:0.12,soft:0.6,over:0,lean:-2,taper:0,nib:0,bend:0.5,wob:0.3,seed:0}],
   ['Subtle',{w:4.4,cap:'round',axis:false,dot:false,lump:0.35,pinch:0.3,nub:0.3,soft:0.35,over:0.3,lean:0,wob:0.15,bend:0.3,taper:0,nib:0}],
   ['In between',{w:4.9,cap:'round',axis:false,dot:false,lump:0.65,pinch:0.5,nub:0.5,soft:0.6,over:0.6,lean:-2,wob:0.3,bend:0.5,taper:0,nib:0}],
   ['Full dude',{w:5.4,cap:'round',axis:false,dot:false,lump:1,pinch:0.75,nub:0.8,soft:1,over:1,lean:-4,wob:0.45,bend:0.7,taper:0,nib:0}]];
 const HANDS=[['Clean',{taper:0,nib:0,bend:0,wob:0}],['Marker',{taper:0.65,nib:0,bend:0,wob:0.3}],['Nib',{taper:0.15,nib:0.6,bend:0,wob:0}],['Swoosh',{taper:0.3,nib:0,bend:1,wob:0}],['Sign painter',{taper:0.45,nib:0.25,bend:0.6,wob:0.45}]];
-const REFS=[['clean','B · Railroad, clean'],['current','Current live drawing'],['cut','A · Cut'],['rail','B · Railroad'],['box','C · Boxcar']];
-const refL=v=>v==='clean'?Object.assign({},LV[2],{taper:0,nib:0,bend:0,wob:0}):Object.assign({},LV.find(l=>l.id===v));
+const REFS=[['clean','B · Railroad, clean'],['dharma','Dharma'],['current','Current live drawing'],['cut','A · Cut'],['rail','B · Railroad'],['box','C · Boxcar']];
+const refL=v=>v==='dharma'?Object.assign({},S,DUDES[2][1]):v==='clean'?Object.assign({},LV[2],{taper:0,nib:0,bend:0,wob:0}):Object.assign({},LV.find(l=>l.id===v));
 const GRP=['Grammar','Pages','Offerings','UI'],ORDER=A.filter(a=>a.g!=='Study').map((a,i)=>[a,i]).sort((p,q)=>(GRP.indexOf(p[0].g)-GRP.indexOf(q[0].g))||p[1]-q[1]).map(p=>p[0]);
 let PICK='production',VIEW='single',REF='clean';
 let Z={s:1,cx:24,cy:24}; // zoom factor relative to fit, view center in glyph units
@@ -609,7 +614,7 @@ function stage(){
   $('stages').classList.toggle('split',split);$('paneB').style.display=split?'':'none';
   const trio=VIEW==='trio';$('stages').classList.toggle('trio',trio);$('paneC').style.display=trio?'':'none';if(trio)$('stages').classList.remove('split');
   document.querySelectorAll('.use').forEach(b=>b.style.display=trio?'':'none');
-  if(trio){$('paneB').style.display='';[['A',3],['B',4],['C',5]].forEach(([p,i])=>{$('lab'+p).textContent=DUDES[i][0];drawPane($('st'+p),Object.assign({},S,DUDES[i][1]))});return}
+  if(trio){$('paneB').style.display='';[['A',4],['B',5],['C',6]].forEach(([p,i])=>{$('lab'+p).textContent=DUDES[i][0];drawPane($('st'+p),Object.assign({},S,DUDES[i][1]))});return}
   $('labA').textContent=VIEW==='overlay'?'Current settings, over '+REFS.find(r=>r[0]===REF)[1]:'Current settings';
   $('labB').textContent=REFS.find(r=>r[0]===REF)[1];
   drawPane($('stA'),S,VIEW==='overlay'?refL(REF):null);
@@ -628,12 +633,17 @@ function strip(){
 function pickMark(){$('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===PICK)));$('pick').value=PICK}
 
 /* ---- controls ---- */
-const KEYS=['cr','cro','cri','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
+const KEYS=['cr','cro','cri','apex','join','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
 function sync(){
   document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?(el.tagName==='SELECT'&&k!=='snap'?el.value:0):String(v)});
-  $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]||0)===(o[k]||0))+'">'+n+'</button>').join('');
+  $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]==null?0:S[k])===(o[k]==null?0:o[k]))+'">'+n+'</button>').join('');
   const out={};for(const k of KEYS)out[k]=S[k];$('json').value=JSON.stringify(out);
+  favicon();
 }
+let FAVK='';
+function favicon(){const v=build('v-logo',S,' x="6" y="6" width="36" height="36"').replace(/currentColor/g,'#DCDCDC'),k=v;if(k===FAVK)return;FAVK=k;
+  const icon='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="10" fill="#141414"/>'+v.replace('<svg xmlns="http://www.w3.org/2000/svg" ','<svg ')+'</svg>';
+  $('fav').href='data:image/svg+xml,'+encodeURIComponent(icon)}
 const LV_MATCH=l=>['w','k','round','dot','box','gap','axis','cap'].every(k=>l[k]===S[k]);
 let raf=0;
 function redraw(full){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
@@ -645,7 +655,7 @@ document.addEventListener('click',e=>{
   const l=e.target.closest('[data-lv]');if(l){const keep={taper:S.taper,nib:S.nib,bend:S.bend,wob:S.wob,seed:S.seed};S=Object.assign({},LV.find(x=>x.id===l.dataset.lv),l.dataset.lv==='current'?{}:keep);redraw(true);return}
   const h=e.target.closest('[data-hand]');if(h){Object.assign(S,HANDS[+h.dataset.hand][1]);if(S.cap==='round'){S.cap='butt';S.join='miter'}redraw(true);return}
   const dd=e.target.closest('[data-dude]');if(dd){Object.assign(S,DUDES[+dd.dataset.dude][1]);if(+dd.dataset.dude===0){S.cap='butt';S.axis=true;S.w=4.4;S.dot=true}redraw(true);return}
-  const us=e.target.closest('[data-use]');if(us){Object.assign(S,DUDES[+us.dataset.use+3][1]);VIEW='single';$('view').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='single')));redraw(true);return}
+  const us=e.target.closest('[data-use]');if(us){Object.assign(S,DUDES[+us.dataset.use+4][1]);VIEW='single';$('view').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='single')));redraw(true);return}
   const vb=e.target.closest('[data-vs]');if(vb){S.vseeds=Object.assign({},S.vseeds);const sd=+vb.dataset.vs;if(sd)S.vseeds[PICK]=sd;else delete S.vseeds[PICK];if(sd&&!S.vary)S.vary=0.6;redraw(true);return}
   if(e.target.closest('#v-more')){VBASE+=11;stage();return}
   const s=e.target.closest('.strip button');if(s){PICK=s.dataset.id;pickMark();redraw(false);return}
