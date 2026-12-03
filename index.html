@@ -152,7 +152,7 @@ button.pill:hover{border-color:var(--ink)}
     <details class="sec out first" open><summary>Export</summary><div class="sbody">
       <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
       <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
-      <label class="chk"><input type="checkbox" id="x-simp" checked>Simplify SVG (fewer anchors)</label>
+      <label class="chk"><input type="checkbox" id="x-simp" checked>Clean outlines (one filled path)</label>
       <div class="grp" style="margin-bottom:6px"><button class="pill" id="x-svg">SVG</button><button class="pill" id="x-png">PNG</button><button class="pill" id="x-copy">Copy SVG</button></div>
       <div class="grp"><button class="pill" id="x-zip">All glyphs (ZIP)</button><button class="pill" id="x-zip-ui">UI only (ZIP)</button></div>
       <div class="grp" style="margin-top:6px"><select id="x-set"><option value="Grammar">Grammar</option><option value="Pages">Pages</option><option value="Offerings">Offerings</option><option value="UI" selected>UI</option></select><button class="pill" id="x-zip-set">This section (ZIP)</button><span class="mono" id="x-msg"></span></div>
@@ -694,7 +694,8 @@ function genBez(p,u,lt,rt){const f=p[0],l=p[p.length-1];let C00=0,C01=0,C11=0,X0
   for(let i=0;i<p.length;i++){const t=u[i],m=1-t,a0=V2.mul(lt,3*t*m*m),a1=V2.mul(rt,3*t*t*m);C00+=V2.dot(a0,a0);C01+=V2.dot(a0,a1);C11+=V2.dot(a1,a1);
     const tmp=V2.sub(p[i],bz([f,f,l,l],t));X0+=V2.dot(a0,tmp);X1+=V2.dot(a1,tmp)}
   const det=C00*C11-C01*C01;let aL=det?(X0*C11-X1*C01)/det:0,aR=det?(C00*X1-C01*X0)/det:0;const sl=V2.len(V2.sub(f,l)),eps=1e-6*sl;
-  if(aL<eps||aR<eps){aL=aR=sl/3}return[f,V2.add(f,V2.mul(lt,aL)),V2.add(l,V2.mul(rt,aR)),l]}
+  /* a handle longer than the segment it belongs to is a bad fit (it's what shoots stray lines off the glyph): fall back to thirds */
+  if(aL<eps||aR<eps||aL>sl*1.2||aR>sl*1.2||!isFinite(aL)||!isFinite(aR)){aL=aR=sl/3}return[f,V2.add(f,V2.mul(lt,aL)),V2.add(l,V2.mul(rt,aR)),l]}
 function chord(p){const u=[0];for(let i=1;i<p.length;i++)u.push(u[i-1]+V2.len(V2.sub(p[i],p[i-1])));const T=u[u.length-1]||1;return u.map(x=>x/T)}
 function maxErr(p,c,u){let m=0,s=Math.floor(p.length/2);for(let i=1;i<p.length-1;i++){const d=V2.sub(bz(c,u[i]),p[i]),e=d[0]*d[0]+d[1]*d[1];if(e>=m){m=e;s=i}}return[m,s]}
 function reparam(c,p,u){return u.map((t,i)=>{const d=V2.sub(bz(c,t),p[i]),q1=bz1(c,t),q2=bz2(c,t),num=V2.dot(d,q1),den=V2.dot(q1,q1)+V2.dot(d,q2);return den?Math.min(1,Math.max(0,t-num/den)):t})}
@@ -790,7 +791,54 @@ function fitClean(P0,tol,forced){
       if(dd<0.005)z.line=true}}
   return segs;
 }
+/* ---- exact export for clean styles: no tracing. Every stroke is outlined with real geometry (CanvasKit, Skia's path
+   engine), breaks and level cuts are applied as boolean cuts, and everything is merged into one filled path. Straight
+   edges stay straight lines and corners stay sharp. Hand-drawn styles still go through the tracer below. ---- */
+let CKP=null;
+function loadCK(){if(CKP)return CKP;const base='https://cdn.jsdelivr.net/npm/canvaskit-wasm@0.39.1/bin/';
+  CKP=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=base+'canvaskit.js';sc.onload=()=>CanvasKitInit({locateFile:f=>base+f}).then(res,rej);sc.onerror=rej;document.head.appendChild(sc)});
+  CKP.catch(()=>{CKP=null});return CKP}
+const isHand=L=>!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over)&&L.snap!==2;
+async function exactOutline(id,col){
+  const CK=await loadCK(),raw=build(id,S,''),doc=new DOMParser().parseFromString(raw,'image/svg+xml'),root=doc.documentElement;
+  const W=+root.getAttribute('stroke-width'),cap=root.getAttribute('stroke-linecap')==='round'?CK.StrokeCap.Round:CK.StrokeCap.Butt,
+    join=root.getAttribute('stroke-linejoin')==='round'?CK.StrokeJoin.Round:CK.StrokeJoin.Miter;
+  const masks={};for(const m of root.querySelectorAll('mask')){const cuts=[];for(const q of m.querySelectorAll('polygon')){const pts=q.getAttribute('points').trim().split(/\s+/).map(t=>t.split(',').map(Number));
+      const P=new CK.Path();P.moveTo(pts[0][0],pts[0][1]);for(const v of pts.slice(1))P.lineTo(v[0],v[1]);P.close();cuts.push(P)}masks[m.id]=cuts}
+  let acc=new CK.Path();const live=[acc];
+  const union=P=>{const r=CK.Path.MakeFromOp(acc,P,CK.PathOp.Union);if(r){acc=r;live.push(r)}};
+  const maskOf=el=>{let e=el;while(e&&e!==root){const m=e.getAttribute&&e.getAttribute('mask');if(m)return masks[m.replace(/^url\(#|\)$/g,'')]||[];e=e.parentNode}return []};
+  const lean=root.querySelector('g[transform]'),M=lean?(()=>{const a=+lean.getAttribute('transform').match(/rotate\(([-\d.]+)/)[1];return CK.Matrix.rotated(a*Math.PI/180,24,24)})():null;
+  for(const el of root.querySelectorAll('path,ellipse,circle,rect')){
+    if(el.closest('mask'))continue;
+    const filled=el.getAttribute('fill')==='currentColor';let P=new CK.Path();live.push(P);
+    const t=el.tagName;
+    if(t==='path'){P=CK.Path.MakeFromSVGString(el.getAttribute('d'));live.push(P)}
+    else if(t==='rect'){const x=+el.getAttribute('x'),y=+el.getAttribute('y'),w=+el.getAttribute('width'),h=+el.getAttribute('height'),rx=+(el.getAttribute('rx')||0);
+      if(rx)P.addRRect(CK.RRectXY(CK.LTRBRect(x,y,x+w,y+h),rx,rx));else P.addRect(CK.LTRBRect(x,y,x+w,y+h))}
+    else{const cx=+el.getAttribute('cx'),cy=+el.getAttribute('cy'),rx=+(el.getAttribute('rx')||el.getAttribute('r')),ry=+(el.getAttribute('ry')||el.getAttribute('r'));P.addOval(CK.LTRBRect(cx-rx,cy-ry,cx+rx,cy+ry))}
+    if(!filled){
+      const da=el.getAttribute('stroke-dasharray');
+      if(da){const v=da.split(/[\s,]+/).map(Number),it=new CK.ContourMeasureIter(P,false,1),cm=it.next(),len=cm?cm.length():0;
+        let a,b;if(v[0]>0){a=0;b=v[0]}else{a=v[1];b=v[1]+v[2]}a=Math.max(0,a);b=Math.min(len,b);
+        if(len&&b>a){P.trim(a/len,b/len,false)}if(cm)cm.delete();it.delete()}
+      P.stroke({width:W,cap,join,miter_limit:10})}
+    /* resolve each piece's own overlaps before merging, or the boolean ops can flip counters */
+    P.simplify();
+    for(const c of maskOf(el)){const r=CK.Path.MakeFromOp(P,c,CK.PathOp.Difference);if(r){P=r;live.push(r)}}
+    if(M)P.transform(M);
+    union(P)}
+  /* after the merge nothing overlaps, so even-odd fill is right whichever way each contour happens to run */
+  acc.simplify();const d=acc.toSVGString();
+  let anchors=(d.match(/[MLQCA]/g)||[]).length;
+  for(const v of Object.values(masks))v.forEach(p=>p.delete());live.forEach(p=>{try{p.delete()}catch(_){}});
+  const rule='evenodd';
+  return {svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><path fill="'+col+'" fill-rule="'+rule+'" d="'+d+'"/></svg>',anchors,d,rule,boxes:[]};
+}
 async function simplified(id,col){
+  if(!isHand(S)){try{return await exactOutline(id,col)}catch(e){console.warn('exact export unavailable, tracing instead',e)}}
+  return traced(id,col)}
+async function traced(id,col){
   const res=1200,raw=build(id,S,' width="'+res+'" height="'+res+'"').replace(/currentColor/g,'#000');
   const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw)});
   const cv=document.createElement('canvas');cv.width=cv.height=res;const cx=cv.getContext('2d');cx.drawImage(img,0,0,res,res);
