@@ -40,7 +40,14 @@ button.pill:hover{border-color:var(--ink)}
 .zoomui button{background:var(--bg)}
 .hint{position:absolute;left:14px;bottom:14px;pointer-events:none}
 /* panel */
-.panel{grid-row:2/4;grid-column:2;border-left:1px solid var(--line);overflow:auto;padding:14px 16px 30px;display:flex;flex-direction:column;gap:18px}
+.panel{grid-row:2/4;grid-column:2;border-left:1px solid var(--line);overflow:auto;padding:4px 16px 30px;display:flex;flex-direction:column;gap:0}
+.sec{border-bottom:1px solid var(--line)}
+.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:13px 0;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--ink);user-select:none}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.sec[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+.sec summary:hover{color:var(--muted)}
+.sbody{padding:2px 0 16px}
 .panel h4{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
 .row{display:grid;grid-template-columns:78px 1fr 58px;gap:8px;align-items:center;margin-bottom:6px}
 .row span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
@@ -89,7 +96,7 @@ button.pill:hover{border-color:var(--ink)}
   </div>
 
   <div class="panel">
-    <div><h4>Drawn by a dude</h4>
+    <details class="sec" open><summary>Drawn by a dude</summary><div class="sbody">
       <div class="grp" id="dudes" style="margin-bottom:10px"></div>
       <div class="row"><span>Lump</span><input type="range" data-k="lump" min="0" max="1.5" step="0.01"><input type="number" data-k="lump" step="0.01"></div>
       <div class="row"><span>Pinch</span><input type="range" data-k="pinch" min="0" max="1" step="0.01"><input type="number" data-k="pinch" step="0.01"></div>
@@ -97,60 +104,60 @@ button.pill:hover{border-color:var(--ink)}
       <div class="row"><span>Soft</span><input type="range" data-k="soft" min="0" max="1.5" step="0.01"><input type="number" data-k="soft" step="0.01"></div>
       <div class="row"><span>Loose close</span><input type="range" data-k="over" min="0" max="1.5" step="0.01"><input type="number" data-k="over" step="0.01"></div>
       <div class="row"><span>Lean</span><input type="range" data-k="lean" min="-8" max="8" step="0.1"><input type="number" data-k="lean" step="0.1"></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Lump: slow uneven edges. Pinch: thinner where the line bends. Nub ends: ends swell a little. Soft: rounds off the elbows. Loose close: rings start and end wherever, overlapping a bit. Lean: the whole glyph tilts.</p></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Lump: slow uneven edges. Pinch: thinner where the line bends. Nub ends: ends swell a little. Soft: rounds off the elbows. Loose close: rings start and end wherever, overlapping a bit. Lean: the whole glyph tilts.</p></div></details>
 
-    <div><h4>Shape</h4>
+    <details class="sec"><summary>Shape</summary><div class="sbody">
       <div class="row"><span>Weight</span><input type="range" data-k="w" min="1.5" max="7" step="0.05"><input type="number" data-k="w" step="0.05"></div>
       <div class="row"><span>Condense</span><input type="range" data-k="k" min="0.6" max="1" step="0.01"><input type="number" data-k="k" step="0.01"></div>
       <div class="row"><span>Rounds</span><select data-k="round" style="grid-column:2/4"><option value="circle">Circle</option><option value="stadium">Stadium</option><option value="rail">Railroad G</option><option value="square">Squared</option></select></div>
-      <div class="chks"><label class="chk"><input type="checkbox" data-k="dot">Square people</label><label class="chk"><input type="checkbox" data-k="box">Squared waves</label></div></div>
+      <div class="chks"><label class="chk"><input type="checkbox" data-k="dot">Square people</label><label class="chk"><input type="checkbox" data-k="box">Squared waves</label></div></div></details>
 
-    <div><h4>Ends + joins</h4>
+    <details class="sec"><summary>Ends + joins</summary><div class="sbody">
       <div class="row"><span>Terminals</span><select data-k="cap" style="grid-column:2/4"><option value="butt">Flat</option><option value="round">Rounded</option></select></div>
       <div class="row"><span>End corners</span><input type="range" data-k="er" min="0" max="1" step="0.01"><input type="number" data-k="er" step="0.01"></div>
       <div class="row"><span>Break</span><input type="range" data-k="gap" min="0" max="4" step="0.05"><input type="number" data-k="gap" step="0.05"></div>
       <div class="chks"><label class="chk"><input type="checkbox" data-k="axis">Level cuts</label></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.4">Level cuts and End corners apply to flat terminals. End corners eases the two corners of each flat end, from sharp (0) to nearly round (1).</p></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.4">Level cuts and End corners apply to flat terminals. End corners eases the two corners of each flat end, from sharp (0) to nearly round (1).</p></div></details>
 
-    <div><h4>By hand</h4>
+    <details class="sec"><summary>By hand</summary><div class="sbody">
       <div class="row"><span>Taper</span><input type="range" data-k="taper" min="0" max="1" step="0.01"><input type="number" data-k="taper" step="0.01"></div>
       <div class="row"><span>Nib</span><input type="range" data-k="nib" min="0" max="1" step="0.01"><input type="number" data-k="nib" step="0.01"></div>
       <div class="row"><span>Bend</span><input type="range" data-k="bend" min="0" max="1.6" step="0.01"><input type="number" data-k="bend" step="0.01"></div>
       <div class="row"><span>Wobble</span><input type="range" data-k="wob" min="0" max="1" step="0.01"><input type="number" data-k="wob" step="0.01"></div>
-      <div class="row"><span>Seed</span><input type="range" data-k="seed" min="0" max="40" step="1"><input type="number" data-k="seed" step="1"></div></div>
+      <div class="row"><span>Seed</span><input type="range" data-k="seed" min="0" max="40" step="1"><input type="number" data-k="seed" step="1"></div></div></details>
 
-    <div><h4>Grid</h4>
+    <details class="sec"><summary>Grid</summary><div class="sbody">
       <div class="row"><span>Snap</span><select data-k="snap" style="grid-column:2/4"><option value="0">Off</option><option value="1">On the grid</option><option value="2">Strict lock</option></select></div>
       <label class="chk" style="margin-top:4px"><input type="checkbox" id="o-final">Show final (the traced export)</label>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">On the grid rounds the weight to a whole unit, snaps anchors and puts flat end faces on whole grid lines; bends are free. Strict lock builds every part straight onto whole units and pauses the effects that move lines (lump, pinch, nub, wobble, bend, lean, loose close, taper, nib). Exports trace exactly what you see here, with no extra fitting. Show final draws the traced outline.</p></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">On the grid rounds the weight to a whole unit, snaps anchors and puts flat end faces on whole grid lines; bends are free. Strict lock builds every part straight onto whole units and pauses the effects that move lines (lump, pinch, nub, wobble, bend, lean, loose close, taper, nib). Exports trace exactly what you see here, with no extra fitting. Show final draws the traced outline.</p></div></details>
 
-    <div><h4>Variation</h4>
+    <details class="sec"><summary>Variation</summary><div class="sbody">
       <div class="row"><span>Vary</span><input type="range" data-k="vary" min="0" max="1" step="0.01"><input type="number" data-k="vary" step="0.01"></div>
       <div class="grp" style="margin-bottom:6px"><button class="pill" id="v-one">Shuffle this glyph</button><button class="pill" id="v-all">Shuffle all</button><button class="pill" id="v-reset">Back to original</button></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Each part gets its own small differences: plusses with longer or shorter stems, triangles leaning a touch, rings a little off-size. Open the Variants view to pick one for the current glyph. Your picks are saved in the settings and used in exports.</p></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Each part gets its own small differences: plusses with longer or shorter stems, triangles leaning a touch, rings a little off-size. Open the Variants view to pick one for the current glyph. Your picks are saved in the settings and used in exports.</p></div></details>
 
-    <div><h4>Overlays</h4>
+    <details class="sec"><summary>Overlays</summary><div class="sbody">
       <div class="chks">
         <label class="chk"><input type="checkbox" id="o-grid" checked>48 grid</label>
         <label class="chk"><input type="checkbox" id="o-key" checked>Cap band</label>
         <label class="chk"><input type="checkbox" id="o-skel">Skeleton</label>
         <label class="chk"><input type="checkbox" id="o-pix">Pixel grid</label>
         <label class="chk"><input type="checkbox" id="o-live">Live area</label></div>
-      <div class="row" style="margin-top:6px"><span>Compare to</span><select id="ref" style="grid-column:2/4"></select></div></div>
+      <div class="row" style="margin-top:6px"><span>Compare to</span><select id="ref" style="grid-column:2/4"></select></div></div></details>
 
-    <div><h4>Export</h4>
+    <details class="sec" open><summary>Export</summary><div class="sbody">
       <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
       <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
       <label class="chk"><input type="checkbox" id="x-simp" checked>Simplify SVG (fewer anchors)</label>
       <div class="grp" style="margin-bottom:6px"><button class="pill" id="x-svg">SVG</button><button class="pill" id="x-png">PNG</button><button class="pill" id="x-copy">Copy SVG</button></div>
       <div class="grp"><button class="pill" id="x-zip">All glyphs (ZIP)</button><button class="pill" id="x-zip-ui">UI only (ZIP)</button></div>
       <div class="grp" style="margin-top:6px"><select id="x-set"><option value="Grammar">Grammar</option><option value="Pages">Pages</option><option value="Offerings">Offerings</option><option value="UI" selected>UI</option></select><button class="pill" id="x-zip-set">This section (ZIP)</button><span class="mono" id="x-msg"></span></div>
-      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px">Transparent background. Each ZIP has a folder per section (grammar, pages, offerings, ui), each with svg, png-141414 and png-DCDCDC folders, plus your settings. Downloads work when this file is opened in your browser; inside the Claude viewer use Copy SVG.</p></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px">Transparent background. Each ZIP has a folder per section (grammar, pages, offerings, ui), each with svg, png-141414 and png-DCDCDC folders, plus your settings. Downloads work when this file is opened in your browser; inside the Claude viewer use Copy SVG.</p></div></details>
 
-    <div><h4>Settings</h4>
+    <details class="sec"><summary>Settings</summary><div class="sbody">
       <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:8px">Copy this and paste it to me when you land on something.</p>
       <textarea class="copybox" id="json" readonly></textarea>
-      <div class="grp" style="margin-top:6px"><button class="pill" id="copy">Copy settings</button><button class="pill" id="reset">Reset glyph view</button></div></div>
+      <div class="grp" style="margin-top:6px"><button class="pill" id="copy">Copy settings</button><button class="pill" id="reset">Reset glyph view</button></div></div></details>
   </div>
 
   <div class="bottom">
