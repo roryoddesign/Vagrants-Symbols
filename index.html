@@ -287,7 +287,6 @@ add('dot','Dot','Grammar','A person',h=>h.dot(24,24,4));
 add('rays','Rays','Grammar','Spark',()=>'<path d="M24 11V22M12.5 16L18 23M35.5 16L30 23"/>');
 
 add('basecamp','Base camp','Pages','Main',h=>'<path d="M11 11V37H37V11"/>'+h.ring(24,26,6));
-add('basecamp-alt','Base camp','Pages','Alt',h=>h.semi(24,33,16,1)+h.ring(24,31,5.5));
 add('work','Work','Pages','Main',h=>'<path d="M6 38H42"/>'+h.tri(15.5,13,17,18)+h.tri(33,19,13,12));
 add('work-alt','Work','Pages','Alt',h=>h.tri(11.5,15,17,19)+h.tri(27,20,12,14)+h.tri(39,24,8,10));
 add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5));
@@ -317,7 +316,8 @@ add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,3
 add('kind-words-1','Kind words','Pages','1 · Sparks to us',h=>h.dot(5,24,2.6)+h.dot(43,24,2.6)+h.ring(24,24,5.5)+'<path d="M9.5 24H13M10 19L13 20.8M10 29L13 27.2M38.5 24H35M38 19L35 20.8M38 29L35 27.2"/>');
 add('kind-words-2','Kind words','Pages','2 · Friends together',h=>h.semi(24,35,13,1)+h.dot(18.5,31.5,2.8)+h.dot(29.5,31.5,2.8)+'<path d="M24 8V15M14 11L18 16.5M34 11L30 16.5"/>');
 add('kind-words-3','Kind words','Pages','3 · A kind word',h=>h.dot(8,24,3)+h.ring(36,24,6.5)+'<path d="M13.5 24H22.5M13.5 20L22 16M13.5 28L22 32"/>');
-add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
+/* home / studio: the historical safe-camp sign (a borrowed mark) */
+add('safe-camp','Home / studio','Pages','Safe camp',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
 /* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
 add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L32 8"/>'+h.ring(15,32,5)+h.ring(33,32,5));
 /* the Vagrants V, measured off the brand mark: a narrow, steep V with a blunt tip, crossed by a long bar sitting just
