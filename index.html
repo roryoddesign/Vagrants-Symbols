@@ -324,7 +324,7 @@ add('v-logo','Vagrants V','Pages','Mark',()=>'<path d="M4.3 22.8H43.7"/><path d=
    (a little over half a line weight) at the bar ends, the arm tops and the tip, in every style */
 function vMark(h){
   /* the diamond grows to the edge of the box (its side points are mitered, so they reach about 0.76 of a weight past the line) */
-  const w=h.w,iw=Math.min(w,3),A=23.6-0.76*w,B=A*0.869,c=24,n=Math.sqrt(1/(A*A)+1/(B*B)),P=0.6*w+0.4,sl=0.2576,ft=0.5,
+  const w=h.w,iw=Math.min(w,3),A=23.6-0.76*w,B=A*0.869,c=24,n=Math.sqrt(1/(A*A)+1/(B*B)),P=0.6*w+0.4,heavy=iw<w,sl=heavy?0.2:0.2576,ft=0.5,bu=heavy?0.8:0,
     clr=(x,y)=>(1-Math.abs(x)/A-Math.abs(y)/B)/n-w/2,
     tipC=(H,yc)=>clr(ft+iw*0.35,yc+H/2+iw/2),topC=(H,yc)=>clr(ft+sl*H+iw*0.52,yc-H/2);
   /* for a height, slide the V up or down until top and tip clearances match; then find the height where that clearance is P */
@@ -332,10 +332,11 @@ function vMark(h){
   let lo=4,hi=34;for(let i=0;i<40;i++){const m=(lo+hi)/2,yc=bal(m);if(Math.min(tipC(m,yc),topC(m,yc))>P)lo=m;else hi=m}
   const H=lo,yc=bal(H),y0=c+yc,top=y0-H/2,tip=y0+H/2,tw=ft+sl*H;
   /* bar: as long as it can be while keeping the same clear space at its corners */
-  let a=0,b=A;for(let i=0;i<40;i++){const m=(a+b)/2;if(clr(m,Math.abs(yc)+iw/2)>P)a=m;else b=m}
-  /* the V and bar never run heavier than 3, so the V keeps its counter inside the diamond on heavy styles like Dharma */
+  let a=0,b=A;for(let i=0;i<40;i++){const m=(a+b)/2;if(clr(m,Math.abs(yc-bu)+iw/2)>P)a=m;else b=m}
+  /* heavy styles (Dharma): a steeper, taller V with the bar nudged up a touch.
+     the V and bar never run heavier than 3, so the V keeps its counter inside the diamond on heavy styles like Dharma */
   const f=v=>Math.round(v*100)/100,F=' data-fin="1"',Fi=F+(iw<w?' data-sw="'+iw+'"':'');
-  return '<path d="M24 '+f(c-B)+'L'+f(c+A)+' 24L24 '+f(c+B)+'L'+f(c-A)+' 24Z"'+F+'/><path d="M'+f(c-a)+' '+f(y0)+'H'+f(c+a)+'"'+Fi+'/><path d="M'+f(c-tw)+' '+f(top)+'L'+f(c-ft)+' '+f(tip)+'H'+f(c+ft)+'L'+f(c+tw)+' '+f(top)+'"'+Fi+'/>'}
+  return '<path d="M24 '+f(c-B)+'L'+f(c+A)+' 24L24 '+f(c+B)+'L'+f(c-A)+' 24Z"'+F+'/><path d="M'+f(c-a)+' '+f(y0-bu)+'H'+f(c+a)+'"'+Fi+'/><path d="M'+f(c-tw)+' '+f(top)+'L'+f(c-ft)+' '+f(tip)+'H'+f(c+ft)+'L'+f(c+tw)+' '+f(top)+'"'+Fi+'/>'}
 add('v-diamond','Vagrants V','Pages','Mark, diamond',vMark,{nk:1});
 add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
