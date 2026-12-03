@@ -704,7 +704,7 @@ function strip(){
   for(const a of ORDER){if(last&&a.g!==last)h+='<span class="sep"></span>';last=a.g;h+='<button data-id="'+a.id+'" aria-pressed="'+(a.id===PICK)+'" title="'+a.nm+(a.g==='Grammar'?'':' · '+a.m)+'">'+build(a.id,S,' aria-hidden="true"')+'</button>'}
   $('strip').innerHTML=h;
 }
-function pickMark(){let on=null;$('strip').querySelectorAll('button').forEach(b=>{const p=b.dataset.id===PICK;b.setAttribute('aria-pressed',String(p));if(p)on=b});$('pick').value=PICK;
+function pickMark(){try{history.replaceState(null,'','#'+PICK)}catch(_){}let on=null;$('strip').querySelectorAll('button').forEach(b=>{const p=b.dataset.id===PICK;b.setAttribute('aria-pressed',String(p));if(p)on=b});$('pick').value=PICK;
   if(on){on.scrollIntoView({block:'nearest',inline:'nearest'});if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.strip'))on.focus({preventScroll:true})}}
 
 /* ---- controls ---- */
@@ -1032,6 +1032,8 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textar
   if(e.key===']'||e.key==='ArrowRight'){e.preventDefault();step(1)}if(e.key==='['||e.key==='ArrowLeft'){e.preventDefault();step(-1)}if(e.key==='='||e.key==='+'){Z.s=Math.min(40,Z.s*1.25);stage()}if(e.key==='-'){Z.s=Math.max(0.5,Z.s/1.25);stage()}if(e.key==='0'){Z={s:1,cx:24,cy:24};stage()}});
 window.addEventListener('resize',stage);
 
+{const h=decodeURIComponent(location.hash.slice(1));if(h&&G[h]&&G[h].g!=='Study')PICK=h}
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&G[h]&&h!==PICK){PICK=h;pickMark();redraw(false)}});
 S.vary=0;S.vseeds={};S.cr=false;Object.assign(S,DUDES[1][1]);S.norm=0;S.id='custom';
 pickMark();redraw(true);
 })();
