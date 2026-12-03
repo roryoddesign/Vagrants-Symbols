@@ -313,6 +313,13 @@ add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.
 add('menu','Menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
 add('close','Close menu','UI','Nav',h=>h.ring(24,24,9)+'<path d="M18 11L30 37M32 11L16 37"/>');
 add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
+/* testimonials, "kind words from good friends" (trials)
+   1 · friends send a spark to us: two people, rays, and us in the middle
+   2 · friends together, giving off a spark: rays over an arc with two people under it (a cousin of About)
+   3 · someone's spark reaches us: one person, rays fanning out toward us */
+add('kind-words-1','Kind words','Pages','1 · Sparks to us',h=>h.dot(5,24,2.6)+h.dot(43,24,2.6)+h.ring(24,24,5.5)+'<path d="M9.5 24H13M10 19L13 20.8M10 29L13 27.2M38.5 24H35M38 19L35 20.8M38 29L35 27.2"/>');
+add('kind-words-2','Kind words','Pages','2 · Friends together',h=>h.semi(24,35,13,1)+h.dot(18.5,31.5,2.8)+h.dot(29.5,31.5,2.8)+'<path d="M24 8V15M14 11L18 16.5M34 11L30 16.5"/>');
+add('kind-words-3','Kind words','Pages','3 · A kind word',h=>h.dot(8,24,3)+h.ring(36,24,6.5)+'<path d="M13.5 24H22.5M13.5 20L22 16M13.5 28L22 32"/>');
 add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
 /* trolley: the pole is steeper than 45° so its foot is cut level and sits flush in the roof; each wheel's outer edge lines up with the outside of its post */
 add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 30V18H38V30M24 18L32 8"/>'+h.ring(15,32,5)+h.ring(33,32,5));
