@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vagrants — Glyph Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--disp:'Railroad Gothic','Railroad Gothic ATF','League Gothic',Impact,sans-serif;--text:'Freight Text Pro','FreightText Pro','Newsreader',Georgia,serif;--mono:'Roboto Mono',ui-monospace,monospace;
+  --bg:#DCDCDC;--ink:#141414;--muted:rgba(20,20,20,.62);--line:rgba(20,20,20,.18);--card:rgba(20,20,20,.04)}
+body.dark{--bg:#141414;--ink:#DCDCDC;--muted:rgba(220,220,220,.6);--line:rgba(220,220,220,.15);--card:rgba(220,220,220,.035)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+.app{display:grid;grid-template-columns:1fr 340px;grid-template-rows:auto 1fr auto;height:100vh}
+.top{grid-column:1/3;display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.top h1{font-family:var(--disp);font-weight:400;font-size:30px;line-height:1;text-transform:uppercase;margin-right:6px}
+.mono{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+button.pill{background:none;border:1px solid var(--line);color:var(--ink);font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+button.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pill:hover{border-color:var(--ink)}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+/* stage */
+.stagewrap{position:relative;display:grid;grid-template-columns:1fr;min-height:0;min-width:0}
+.stagewrap.split{grid-template-columns:1fr 1fr}.stagewrap.trio{grid-template-columns:1fr 1fr 1fr}
+#vgrid{position:absolute;inset:0;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(150px,1fr);background:var(--bg);z-index:4}
+#vgrid button{background:var(--bg);border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;min-height:150px;position:relative}
+#vgrid button:hover{background:var(--card)}#vgrid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+#vgrid svg{width:min(70%,150px);height:auto}
+.pane .use{position:absolute;right:14px;top:10px;z-index:3;background:var(--bg)}
+.pane{position:relative;overflow:hidden;cursor:grab;border-right:1px solid var(--line);min-width:0}
+.pane:last-child{border-right:0}
+.pane.drag{cursor:grabbing}
+.pane svg.st{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pane .lab{position:absolute;left:14px;top:12px;pointer-events:none}
+.zoomui{position:absolute;right:14px;bottom:14px;display:flex;gap:4px;z-index:3}
+.zoomui button{background:var(--bg)}
+.hint{position:absolute;left:14px;bottom:14px;pointer-events:none}
+/* panel */
+.panel{grid-row:2/4;grid-column:2;border-left:1px solid var(--line);overflow:auto;padding:14px 16px 30px;display:flex;flex-direction:column;gap:18px}
+.panel h4{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+.row{display:grid;grid-template-columns:78px 1fr 58px;gap:8px;align-items:center;margin-bottom:6px}
+.row span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
+.row input[type=range]{width:100%;accent-color:var(--ink)}
+.row input[type=number],.panel select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:500 11px var(--mono)}
+.chk{display:flex;gap:7px;align-items:center;font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.chk input{accent-color:var(--ink)}
+.chks{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.copybox{width:100%;height:96px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:10.5px/1.4 var(--mono);padding:8px;resize:vertical}
+/* bottom */
+.bottom{grid-column:1;border-top:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.sizes{display:flex;align-items:flex-end;gap:26px;padding:12px 18px;border-bottom:1px solid var(--line);overflow-x:auto}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sizes .type{font-family:var(--disp);text-transform:uppercase;font-size:40px;line-height:1;display:flex;align-items:center;gap:10px;margin-left:auto}
+.sizes .type svg{width:44px;height:44px}
+.strip{display:flex;gap:4px;padding:8px 12px;overflow-x:auto}
+.strip button{flex:none;width:54px;height:54px;border:1px solid transparent;border-radius:8px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.strip button:hover{border-color:var(--line)}
+.strip button[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
+.strip svg{width:36px;height:36px}
+.strip .sep{width:1px;background:var(--line);margin:6px 6px;flex:none}
+@media (max-width:900px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:auto 60vh auto auto;height:auto}.panel{grid-row:auto;grid-column:1;border-left:0;border-top:1px solid var(--line)}.top{grid-column:1}}
+#meas{position:absolute;left:-9999px;top:0;width:48px;height:48px;visibility:hidden}
+</style>
+</head>
+<body class="dark">
+<svg id="meas" viewBox="0 0 48 48"></svg>
+<div class="app">
+  <div class="top">
+    <h1>Glyph workbench</h1>
+    <select id="pick" style="background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:500 11px var(--mono)"></select>
+    <span class="grp"><button class="pill" id="prev" title="Previous glyph ( [ )">←</button><button class="pill" id="next" title="Next glyph ( ] )">→</button></span>
+    <span class="sp"></span>
+    <span class="mono">View</span>
+    <span class="grp" id="view"><button class="pill" data-v="single" aria-pressed="true">Single</button><button class="pill" data-v="split" aria-pressed="false">Side by side</button><button class="pill" data-v="overlay" aria-pressed="false">Overlay</button><button class="pill" data-v="trio" aria-pressed="false">Three dudes</button><button class="pill" data-v="variants" aria-pressed="false">Variants</button></span>
+    <span class="grp" id="theme"><button class="pill" data-v="dark" aria-pressed="true">Dark</button><button class="pill" data-v="light" aria-pressed="false">Light</button></span>
+  </div>
+
+  <div class="stagewrap" id="stages">
+    <div class="pane" id="paneA"><svg class="st" id="stA"></svg><span class="mono lab" id="labA">Current settings</span><button class="pill use" data-use="0" style="display:none">Use this</button>
+      <span class="mono hint">Scroll to zoom · drag to pan · double-click to fit</span>
+      <div class="zoomui"><button class="pill" data-z="fit">Fit</button><button class="pill" data-z="2">2×</button><button class="pill" data-z="4">4×</button><button class="pill" data-z="8">8×</button><button class="pill" data-z="16">16×</button></div></div>
+    <div class="pane" id="paneB" style="display:none"><svg class="st" id="stB"></svg><span class="mono lab" id="labB">Reference</span><button class="pill use" data-use="1" style="display:none">Use this</button></div>
+    <div id="vgrid" style="display:none"></div>
+    <div class="pane" id="paneC" style="display:none"><svg class="st" id="stC"></svg><span class="mono lab" id="labC"></span><button class="pill use" data-use="2" style="display:none">Use this</button></div>
+  </div>
+
+  <div class="panel">
+    <div><h4>Drawn by a dude</h4>
+      <div class="grp" id="dudes" style="margin-bottom:10px"></div>
+      <div class="row"><span>Lump</span><input type="range" data-k="lump" min="0" max="1.5" step="0.01"><input type="number" data-k="lump" step="0.01"></div>
+      <div class="row"><span>Pinch</span><input type="range" data-k="pinch" min="0" max="1" step="0.01"><input type="number" data-k="pinch" step="0.01"></div>
+      <div class="row"><span>Nub ends</span><input type="range" data-k="nub" min="0" max="1.2" step="0.01"><input type="number" data-k="nub" step="0.01"></div>
+      <div class="row"><span>Soft</span><input type="range" data-k="soft" min="0" max="1.5" step="0.01"><input type="number" data-k="soft" step="0.01"></div>
+      <div class="row"><span>Loose close</span><input type="range" data-k="over" min="0" max="1.5" step="0.01"><input type="number" data-k="over" step="0.01"></div>
+      <div class="row"><span>Lean</span><input type="range" data-k="lean" min="-8" max="8" step="0.1"><input type="number" data-k="lean" step="0.1"></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Lump: slow uneven edges. Pinch: thinner where the line bends. Nub ends: ends swell a little. Soft: rounds off the elbows. Loose close: rings start and end wherever, overlapping a bit. Lean: the whole glyph tilts.</p></div>
+
+    <div><h4>Shape</h4>
+      <div class="row"><span>Weight</span><input type="range" data-k="w" min="1.5" max="7" step="0.05"><input type="number" data-k="w" step="0.05"></div>
+      <div class="row"><span>Condense</span><input type="range" data-k="k" min="0.6" max="1" step="0.01"><input type="number" data-k="k" step="0.01"></div>
+      <div class="row"><span>Rounds</span><select data-k="round" style="grid-column:2/4"><option value="circle">Circle</option><option value="stadium">Stadium</option><option value="rail">Railroad G</option><option value="square">Squared</option></select></div>
+      <div class="chks"><label class="chk"><input type="checkbox" data-k="dot">Square people</label><label class="chk"><input type="checkbox" data-k="box">Squared waves</label></div></div>
+
+    <div><h4>Ends + joins</h4>
+      <div class="row"><span>Terminals</span><select data-k="cap" style="grid-column:2/4"><option value="butt">Flat</option><option value="round">Rounded</option></select></div>
+      <div class="row"><span>End corners</span><input type="range" data-k="er" min="0" max="1" step="0.01"><input type="number" data-k="er" step="0.01"></div>
+      <div class="row"><span>Break</span><input type="range" data-k="gap" min="0" max="4" step="0.05"><input type="number" data-k="gap" step="0.05"></div>
+      <div class="chks"><label class="chk"><input type="checkbox" data-k="axis">Level cuts</label></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.4">Level cuts and End corners apply to flat terminals. End corners eases the two corners of each flat end, from sharp (0) to nearly round (1).</p></div>
+
+    <div><h4>By hand</h4>
+      <div class="row"><span>Taper</span><input type="range" data-k="taper" min="0" max="1" step="0.01"><input type="number" data-k="taper" step="0.01"></div>
+      <div class="row"><span>Nib</span><input type="range" data-k="nib" min="0" max="1" step="0.01"><input type="number" data-k="nib" step="0.01"></div>
+      <div class="row"><span>Bend</span><input type="range" data-k="bend" min="0" max="1.6" step="0.01"><input type="number" data-k="bend" step="0.01"></div>
+      <div class="row"><span>Wobble</span><input type="range" data-k="wob" min="0" max="1" step="0.01"><input type="number" data-k="wob" step="0.01"></div>
+      <div class="row"><span>Seed</span><input type="range" data-k="seed" min="0" max="40" step="1"><input type="number" data-k="seed" step="1"></div></div>
+
+    <div><h4>Grid</h4>
+      <div class="row"><span>Snap</span><select data-k="snap" style="grid-column:2/4"><option value="0">Off</option><option value="1">On the grid</option><option value="2">Strict lock</option></select></div>
+      <label class="chk" style="margin-top:4px"><input type="checkbox" id="o-final">Show final (the traced export)</label>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">On the grid rounds the weight to a whole unit, snaps anchors and puts flat end faces on whole grid lines; bends are free. Strict lock builds every part straight onto whole units and pauses the effects that move lines (lump, pinch, nub, wobble, bend, lean, loose close, taper, nib). Exports trace exactly what you see here, with no extra fitting. Show final draws the traced outline.</p></div>
+
+    <div><h4>Variation</h4>
+      <div class="row"><span>Vary</span><input type="range" data-k="vary" min="0" max="1" step="0.01"><input type="number" data-k="vary" step="0.01"></div>
+      <div class="grp" style="margin-bottom:6px"><button class="pill" id="v-one">Shuffle this glyph</button><button class="pill" id="v-all">Shuffle all</button><button class="pill" id="v-reset">Back to original</button></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45">Each part gets its own small differences: plusses with longer or shorter stems, triangles leaning a touch, rings a little off-size. Open the Variants view to pick one for the current glyph. Your picks are saved in the settings and used in exports.</p></div>
+
+    <div><h4>Overlays</h4>
+      <div class="chks">
+        <label class="chk"><input type="checkbox" id="o-grid" checked>48 grid</label>
+        <label class="chk"><input type="checkbox" id="o-key" checked>Cap band</label>
+        <label class="chk"><input type="checkbox" id="o-skel">Skeleton</label>
+        <label class="chk"><input type="checkbox" id="o-pix">Pixel grid</label>
+        <label class="chk"><input type="checkbox" id="o-live">Live area</label></div>
+      <div class="row" style="margin-top:6px"><span>Compare to</span><select id="ref" style="grid-column:2/4"></select></div></div>
+
+    <div><h4>Export</h4>
+      <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
+      <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
+      <label class="chk"><input type="checkbox" id="x-simp" checked>Simplify SVG (fewer anchors)</label>
+      <div class="grp" style="margin-bottom:6px"><button class="pill" id="x-svg">SVG</button><button class="pill" id="x-png">PNG</button><button class="pill" id="x-copy">Copy SVG</button></div>
+      <div class="grp"><button class="pill" id="x-zip">All glyphs (ZIP)</button><button class="pill" id="x-zip-ui">UI only (ZIP)</button></div>
+      <div class="grp" style="margin-top:6px"><select id="x-set"><option value="Grammar">Grammar</option><option value="Pages">Pages</option><option value="Offerings">Offerings</option><option value="UI" selected>UI</option></select><button class="pill" id="x-zip-set">This section (ZIP)</button><span class="mono" id="x-msg"></span></div>
+      <p style="font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px">Transparent background. Each ZIP has a folder per section (grammar, pages, offerings, ui), each with svg, png-141414 and png-DCDCDC folders, plus your settings. Downloads work when this file is opened in your browser; inside the Claude viewer use Copy SVG.</p></div>
+
+    <div><h4>Settings</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:8px">Copy this and paste it to me when you land on something.</p>
+      <textarea class="copybox" id="json" readonly></textarea>
+      <div class="grp" style="margin-top:6px"><button class="pill" id="copy">Copy settings</button><button class="pill" id="reset">Reset glyph view</button></div></div>
+  </div>
+
+  <div class="bottom">
+    <div class="sizes" id="sizes"></div>
+    <div class="strip" id="strip"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',meas=document.getElementById('meas');
+const f2=n=>Math.round(n*100)/100;
+/* ---------- levels ---------- */
+const LV=[
+  {id:'current',nm:'Current',d:'Round ends, even line. The live drawing.',w:3,k:1,cap:'round',join:'round',round:'circle',axis:false,apex:0,dot:false,box:false,gap:0,taper:0,nib:0,bend:0,wob:0,seed:0},
+  {id:'cut',nm:'A · Cut',d:'Same shapes, cut like wood type: flat ends, sharp corners, a heavier line.',w:3.8,k:1,cap:'butt',join:'miter',round:'circle',axis:false,apex:0,dot:false,box:false,gap:0,taper:0,nib:0,bend:0,wob:0,seed:0},
+  {id:'rail',nm:'B · Railroad',d:'Condensed to Railroad’s width. Rounds take the G’s squared shape, people become its square period, angled strokes end on level cuts, and strokes detach where parts meet.',w:4.4,k:0.84,cap:'butt',join:'miter',round:'rail',axis:true,apex:0,dot:true,box:false,gap:2,taper:0,nib:0,bend:0,wob:0,seed:0},
+  {id:'box',nm:'C · Boxcar',d:'Past the type on purpose: heavier, narrower, with squared arcs and waves.',w:5.2,k:0.72,cap:'butt',join:'miter',round:'square',axis:true,apex:0,dot:true,box:true,gap:2.6,taper:0,nib:0,bend:0,wob:0,seed:0}
+];
+let S=Object.assign({},LV[2]);
+
+/* ---------- drawing helpers (level-aware) ---------- */
+function H(L,Rv){
+  const br=L.gap>0,B=b=>b?' data-b="'+b+'"':'',BG=b=>B(b)+' data-g="1"',V=' data-v="1"';
+  /* variation: each part instance gets its own small differences when Vary is on */
+  const v=a=>Rv?(Rv()*2-1)*a*(L.vary||0):0;
+  if(L.snap===2)return HG(L,v,B,BG);
+  return {
+    tri(cx,top,w,h,b){const base=top+h,w2=w*(1+v(.12)),h2=h*(1+v(.1)),ax=cx+v(.12)*w,t2=base-h2,t=L.apex*(w2/26)/2;
+      return '<path d="'+(t>0?'M'+f2(ax-t)+' '+f2(t2)+'H'+f2(ax+t):'M'+f2(ax)+' '+f2(t2))+'L'+f2(cx+w2/2)+' '+base+'H'+f2(cx-w2/2)+'Z"'+B(b)+V+'/>'},
+    ring(cx,cy,r){const r2=r*(1+v(.1));return '<circle cx="'+f2(cx+v(.06)*r)+'" cy="'+f2(cy+v(.06)*r)+'" r="'+f2(r2)+'"/>'},
+    dot(cx,cy,r){return '<circle cx="'+f2(cx+v(.15)*r)+'" cy="'+f2(cy+v(.15)*r)+'" r="'+f2(r*(1+v(.25)))+'" fill="currentColor" data-dot="1"/>'},
+    semi(cx,cy,r0,dir,b){const r=f2(r0*(1+v(.07)));
+      if(L.round!=='rail'&&L.round!=='square')return '<path d="M'+f2(cx-r)+' '+cy+'A'+r+' '+r+' 0 0 '+(dir>0?1:0)+' '+f2(cx+r)+' '+cy+'"'+BG(b)+V+'/>';
+      const rail=L.round==='rail',rr=rail?r:r*0.45,kp=rail?0.7:0.62,s=dir,yl=cy-s*(r-rr),yt=cy-s*r,q=kp*rr;
+      const leg=r-rr>0.01;
+      return '<path d="M'+f2(cx-r)+' '+cy+(leg?'V'+f2(yl):'')+'C'+f2(cx-r)+' '+f2(yl-s*q)+' '+f2(cx-r+rr-q)+' '+f2(yt)+' '+f2(cx-r+rr)+' '+f2(yt)+'H'+f2(cx+r-rr)+'C'+f2(cx+r-rr+q)+' '+f2(yt)+' '+f2(cx+r)+' '+f2(yl-s*q)+' '+f2(cx+r)+' '+f2(yl)+(leg?'V'+cy:'')+'"'+BG(b)+V+'/>';
+    },
+    wave(x,y,seg,amp,n,b){
+      let d='M'+x+' '+y;
+      if(L.box){const h=f2(amp*0.667);for(let i=0;i<n;i++){const s=(i%2?h:-h)*(1+v(.3));d+='c0 '+f2(s)+' '+seg+' '+f2(s)+' '+seg+' 0'}}
+      else if(Rv&&L.vary){for(let i=0;i<n;i++){const a=amp*(1+v(.3))*(i%2?1:-1);d+='q'+(seg/2)+' '+f2(a)+' '+seg+' 0'}}
+      else{d+='q'+(seg/2)+' -'+amp+' '+seg+' 0';for(let i=1;i<n;i++)d+='t'+seg+' 0'}
+      return '<path d="'+d+'"'+B(b)+V+'/>';
+    },
+    plus(x,y,r){
+      /* never broken at the crossing: a detached plus reads as a division sign */
+      const RG=' data-c="'+x+'"';
+      if(!Rv||!L.vary)return '<path d="M'+(x-r)+' '+y+'H'+(x+r)+'M'+x+' '+(y-r)+'V'+(y+r)+'"'+V+RG+'/>';
+      const l=r*(1+v(.3)),rt=r*(1+v(.3)),u=r*(1+v(.35)),dn=r*(1+v(.55)),an=v(6)*Math.PI/180,c=Math.cos(an),sn=Math.sin(an);
+      const P=(dx,dy)=>f2(x+dx*c-dy*sn)+' '+f2(y+dx*sn+dy*c);
+      return '<path d="M'+P(-l,0)+'L'+P(rt,0)+'M'+P(0,-u)+'L'+P(0,dn)+'"'+V+RG+'/>';
+    },
+    eye(cx,cy,w0,ir0){const w=w0*(1+v(.07)),ir=ir0*(1+v(.1)),h=w*0.43*(1+v(.08));return '<path d="M'+f2(cx-w/2)+' '+cy+'Q'+cx+' '+f2(cy-h)+' '+f2(cx+w/2)+' '+cy+'Q'+cx+' '+f2(cy+h)+' '+f2(cx-w/2)+' '+cy+'Z"'+V+'/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir)+'" data-round="1"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f2(ir*0.3)+'" fill="currentColor"/>'}
+  };
+}
+
+/* ---------- grid lock: every part is built straight onto the 48 grid ----------
+   w is a whole number. Centerlines sit on n+o (o = .5 for odd weights) so stroke edges land on whole units;
+   flat ends, curve peaks, ring and dot boxes land on whole units directly. */
+function HG(L,v,B,BG){
+  const w=L.w,h=w/2,o=(w%2)/2,k=L.k,X=x=>24+(x-24)*k,C=x=>Math.round(x-o)+o,E=x=>Math.round(x),F=' data-fin="1"';
+  const box=(x0,y0,x1,y1,min)=>{let L0=E(x0),R0=E(x1),T0=E(y0),B0=E(y1);if(R0-L0<min)R0=L0+min;if(B0-T0<min)B0=T0+min;return L0+' '+T0+' '+R0+' '+B0};
+  const semiPath=(cx,cy,rx,ry,dir,b)=>{const s=dir,sw=s>0?1:0,yt=cy-s*ry;
+    if(L.round!=='rail'&&L.round!=='square')return '<path d="M'+(cx-rx)+' '+cy+'A'+rx+' '+ry+' 0 0 '+sw+' '+(cx+rx)+' '+cy+'"'+BG(b)+F+'/>';
+    const rail=L.round==='rail',fx=rail?1:0.45,kp=rail?0.7:0.62,rrx=rx*fx,rry=ry*fx,yl=cy-s*(ry-rry),leg=ry-rry>0.01,P=(a,c)=>f2(a)+' '+f2(c);
+    return '<path d="M'+P(cx-rx,cy)+(leg?'V'+f2(yl):'')+'C'+P(cx-rx,yl-s*kp*rry)+' '+P(cx-rx+rrx-kp*rrx,yt)+' '+P(cx-rx+rrx,yt)+'H'+f2(cx+rx-rrx)+'C'+P(cx+rx-rrx+kp*rrx,yt)+' '+P(cx+rx,yl-s*kp*rry)+' '+P(cx+rx,yl)+(leg?'V'+f2(cy):'')+'"'+BG(b)+F+'/>'};
+  return {
+    tri(cx,top,wd,ht,b){const base=top+ht,w2=wd*(1+v(.12)),h2=ht*(1+v(.1)),ax=C(X(cx+v(.12)*wd)),ay=C(base-h2),by=C(base),x1=C(X(cx-w2/2)),x2=C(X(cx+w2/2));
+      return '<path d="M'+ax+' '+ay+'L'+x2+' '+by+'H'+x1+'Z"'+B(b)+' data-v="1"'+F+'/>'},
+    ring(cx,cy,r){const r2=r*(1+v(.1)),x=X(cx+v(.06)*r),y=cy+v(.06)*r;return '<circle cx="'+x+'" cy="'+y+'" r="'+r2+'" data-box="'+box(x-r2*k-h,y-r2-h,x+r2*k+h,y+r2+h,w+2)+'"/>'},
+    dot(cx,cy,r){const r2=r*(1+v(.25)),x=X(cx+v(.15)*r),y=cy+v(.15)*r;return '<circle cx="'+x+'" cy="'+y+'" r="'+r2+'" fill="currentColor" data-dot="1" data-box="'+box(x-r2,y-r2,x+r2,y+r2,1)+'"/>'},
+    semi(cx,cy,r0,dir,b){const r=r0*(1+v(.07)),c=C(X(cx)),rx=Math.max(1,Math.round(r*k)),yb=E(cy),edge=E(cy-dir*(r+h)),ry=Math.max(1,Math.abs(yb-edge)-h);return semiPath(c,yb,rx,ry,dir,b)},
+    wave(x,y,seg,amp,n,b){const x0=E(X(x)),y0=C(y),sg=Math.max(2,Math.round(seg*k)),pk=Math.max(1,Math.round(amp/2));let d='M'+x0+' '+y0;
+      if(L.box){const hh=pk/0.75;for(let i=0;i<n;i++){const s2=(i%2?hh:-hh);d+='c0 '+f2(s2)+' '+sg+' '+f2(s2)+' '+sg+' 0'}}
+      else for(let i=0;i<n;i++){const a=2*Math.max(1,Math.round(pk*(1+v(.3))))*(i%2?1:-1)/2*2;d+='q'+(sg/2)+' '+a+' '+sg+' 0'}
+      return '<path d="'+d+'"'+B(b)+' data-v="1"'+F+'/>'},
+    plus(x,y,r){const cx=C(X(x)),cy=C(y),l=r*(1+v(.3)),rt=r*(1+v(.3)),u=r*(1+v(.35)),dn=r*(1+v(.55));
+      return '<path d="M'+E(cx-l)+' '+cy+'H'+E(cx+rt)+'M'+cx+' '+E(cy-u)+'V'+E(cy+dn)+'" data-v="1" data-nb="1"'+F+'/>'},
+    eye(cx,cy,w0,ir0){const ww=w0*(1+v(.07)),ir=ir0*(1+v(.1)),c=C(X(cx)),y=C(cy),xl=C(X(cx-ww/2)),xr=C(X(cx+ww/2)),pk=Math.max(1,Math.round(ww*0.43*(1+v(.08))/2)),q=2*pk;
+      const pr=ir*0.3;
+      return '<path d="M'+xl+' '+y+'Q'+c+' '+(y-q)+' '+xr+' '+y+'Q'+c+' '+(y+q)+' '+xl+' '+y+'Z" data-v="1"'+F+'/><circle cx="'+c+'" cy="'+y+'" r="'+ir+'" data-round="1" data-box="'+box(c-ir*k-h,y-ir-h,c+ir*k+h,y+ir+h,w+2)+'"/><circle cx="'+c+'" cy="'+y+'" r="'+pr+'" fill="currentColor" data-box="'+box(c-pr,y-pr,c+pr,y+pr,1)+'"/>'}
+  };
+}
+/* grid lock for plain-line parts: free ends land on whole units along the stroke, everything else on centerlines */
+function lockRaw(d,w){
+  const o=(w%2)/2,C=x=>Math.round(x-o)+o,E=x=>Math.round(x),out=[];
+  for(const sp of d.split(/(?=M)/).filter(x=>x.trim())){
+    const t=sp.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g);let i=0,cmd='',x=0,y=0;const pts=[];let closed=false;
+    while(i<t.length){if(/[a-zA-Z]/.test(t[i])){cmd=t[i++];if(/z/i.test(cmd)){closed=true;continue}}
+      if(cmd==='M'||cmd==='L'){x=+t[i];y=+t[i+1];i+=2}else if(cmd==='H'){x=+t[i++]}else if(cmd==='V'){y=+t[i++]}else{i++;continue}pts.push([x,y])}
+    const q=pts.map((p,j)=>{const end=!closed&&(j===0||j===pts.length-1);if(!end)return[C(p[0]),C(p[1])];
+      const nb=pts[j===0?1:j-1]||p,vert=Math.abs(nb[1]-p[1])>=Math.abs(nb[0]-p[0]);return vert?[C(p[0]),E(p[1])]:[E(p[0]),C(p[1])]});
+    out.push('M'+q.map(p=>p[0]+' '+p[1]).join('L')+(closed?'Z':''));
+  }
+  return out.join('');
+}
+
+/* ---------- glyph registry ---------- */
+const A=[];
+const add=(id,nm,g,m,f)=>A.push({id,nm,g,m,f});
+add('circle','Circle','Grammar','Here',h=>h.ring(24,24,11));
+add('cup','Open square','Grammar','A place',()=>'<path d="M13 13V35H35V13"/>');
+add('tri','Triangle','Grammar','A story',h=>h.tri(24,12,26,23));
+add('arrow','Arrow','Grammar','Go',()=>'<path d="M9 24H38" data-b="e^"/><path d="M30 16L38 24L30 32"/>');
+add('horizon','Horizon','Grammar','Out there',h=>'<path d="M6 30H42"/>'+h.semi(24,30,10,1,'b+'));
+add('wave','Wave','Grammar','Motion',h=>h.wave(8,25,8,6,4));
+add('eye','Eye','Grammar','See',h=>h.eye(24,24,32,5.5));
+add('plus','Plus','Grammar','More',h=>h.plus(24,24,10));
+add('slash','Slash','Grammar','A cut',()=>'<path d="M31 11L17 37"/>');
+add('arc','Arc','Grammar','Around',h=>h.semi(24,31,14,1));
+add('diamond','Diamond','Grammar','Quiet',()=>'<path d="M24 10L36 24L24 38L12 24Z"/>');
+add('dot','Dot','Grammar','A person',h=>h.dot(24,24,4));
+add('rays','Rays','Grammar','Spark',()=>'<path d="M24 11V22M12.5 16L18 23M35.5 16L30 23"/>');
+
+add('basecamp','Base camp','Pages','Main',h=>'<path d="M11 11V37H37V11"/>'+h.ring(24,26,6));
+add('basecamp-alt','Base camp','Pages','Alt',h=>h.semi(24,33,16,1)+h.ring(24,31,5.5));
+add('work','Work','Pages','Main',h=>'<path d="M6 38H42"/>'+h.tri(15.5,13,17,18)+h.tri(33,19,13,12));
+add('work-alt','Work','Pages','Alt',h=>h.tri(11.5,15,17,19)+h.tri(27,20,12,14)+h.tri(39,24,8,10));
+add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5));
+add('zine','Zine','Pages','Main',h=>h.plus(24,9,5.5)+h.eye(24,25,30,5.2)+h.plus(10.5,39.5,5)+h.plus(37.5,39.5,5));
+add('about','About','Pages','Main',h=>h.semi(24,32,16,1)+h.dot(16,31,2.8)+h.dot(24,26,2.8)+h.dot(32,31,2.8));
+add('about-alt','About','Pages','Alt',h=>h.ring(24,24,13)+h.dot(24,24,3.5));
+add('contact','Contact','Pages','Main',h=>'<path d="M5 24H22" data-b="e^"/><path d="M16 18L22 24L16 30"/>'+h.ring(33,24,9));
+
+add('creative','Creative','Offerings','Main',h=>h.tri(24,19,27,21)+'<path d="M24 5V12.5M13 9.5L17.5 15M35 9.5L30.5 15"/>');
+add('production','Production','Offerings','Main',h=>'<path d="M5 25H43"/>'+h.semi(24,25,10,1,'b+')+h.wave(8,37,8,5,4));
+add('post','Post','Offerings','Main',h=>h.eye(24,19,30,5)+h.wave(9,35,7.5,5,4));
+add('experiential','Experiential','Offerings','Main',h=>h.ring(24,24,7)+h.plus(11,11,5.5)+h.plus(37,11,5.5)+h.plus(11,37,5.5)+h.plus(37,37,5.5));
+add('arrow-right','Arrow right','UI','Arrows',h=>h.ring(14,24,6.75)+'<path d="M20.75 24H40.75M33.75 17L40.75 24L33.75 31"/>');
+add('arrow-left','Arrow left','UI','Arrows',h=>h.ring(34,24,6.75)+'<path d="M27.25 24H7.25M14.25 17L7.25 24L14.25 31"/>');
+add('arrow-up','Arrow up','UI','Arrows',h=>h.ring(24,34,6.75)+'<path d="M24 27.25V7.25M17 14.25L24 7.25L31 14.25"/>');
+add('arrow-down','Arrow down','UI','Arrows',h=>h.ring(24,14,6.75)+'<path d="M24 20.75V40.75M17 33.75L24 40.75L31 33.75"/>');
+add('arrow-diag','Arrow diagonal','UI','Arrows',h=>h.ring(16,32,6.75)+'<path d="M20.77 27.23L36 12M26 12H36V22"/>');
+add('arrow-cta','Long arrow','UI','Arrows',h=>h.ring(9.5,24,5.25)+'<path d="M14.75 24H44M37.5 17.5L44 24L37.5 30.5"/>');
+add('back-top','Back to top','UI','Arrows',h=>'<path d="M12 9H36"/>'+h.ring(24,36,6)+'<path d="M24 30V17M17.5 23.5L24 17L30.5 23.5"/>');
+add('safe-camp','Safe camp','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4));
+add('trolley','Trolley','Pages','Trial run',h=>'<path d="M10 29V18H38V29M23 18L36 10"/>'+h.ring(14,31,4)+h.ring(34,31,4));
+add('v-logo','Vagrants V','Pages','Trial run',h=>'<path d="M8 20H40"/><path d="M17 12L24 34L31 12"/>');
+add('good-road','Good road to follow','Pages','Trial run',h=>h.ring(24,24,9)+'<path d="M18 11L30 37"/>');
+add('this-place','This is the place','Pages','Trial run',h=>'<path d="M13 34V24H35V34"/><path d="M24 24V12"/>');
+add('spur-ring','Circle with the G spur','Study','Flagged',h=>h.ring(24,23,11)+'<path d="M28.6 32.6L32.6 39.5"/>');
+const G=Object.fromEntries(A.map(a=>[a.id,a]));
+
+/* ---------- geometry: condense + build ---------- */
+function txPath(d,k){
+  if(k===1)return d;
+  const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g),N={M:2,L:2,H:1,V:1,Q:4,T:2,C:6,S:4,A:7};
+  let out='',i=0,cmd='';
+  while(i<t.length){
+    if(/[a-zA-Z]/.test(t[i])){cmd=t[i++];out+=cmd;if(/z/i.test(cmd))continue}
+    const U=cmd.toUpperCase(),rel=cmd!==U,n=N[U],p=t.slice(i,i+n).map(Number);i+=n;
+    const fx=v=>rel?v*k:24+(v-24)*k;let q;
+    if(U==='H')q=[fx(p[0])];else if(U==='V')q=p;
+    else if(U==='A')q=[p[0]*k,p[1],p[2],p[3],p[4],fx(p[5]),p[6]];
+    else q=p.map((v,j)=>j%2===0?fx(v):v);
+    out+=q.map(f2).join(' ')+' ';
+  }
+  return out.trim();
+}
+const RND={stadium:{f:.5,kp:.5523},rail:{f:.5,kp:.8},square:{f:.3,kp:.62}};
+function rrect(cx,cy,W,Hh,mode){
+  const m=RND[mode],r=W*m.f,q=r*m.kp,x=cx-W/2,y=cy-Hh/2,R=x+W,Bm=y+Hh,P=(a,b)=>f2(a)+' '+f2(b);
+  return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
+}
+let MID=0;
+/* level cuts: an angled stroke ends on a horizontal or vertical line, never square to itself */
+function endInfo(t,at,dir,L){
+  const E=t.getPointAtLength(at),P=t.getPointAtLength(at+dir*0.5),l=Math.hypot(E.x-P.x,E.y-P.y);if(!l)return null;
+  const tx=(E.x-P.x)/l,ty=(E.y-P.y)/l;if(Math.min(Math.abs(tx),Math.abs(ty))<0.03)return null;
+  const a=Math.abs(ty)>=Math.abs(tx)-0.001?[0,1]:[1,0],ta=tx*a[0]+ty*a[1],n=[-ty,tx],na=Math.abs(n[0]*a[0]+n[1]*a[1]);
+  return {E,tx,ty,a,ta,n,ext:L.w/2*na/Math.abs(ta)+0.4};
+}
+function cutPoly(e,L){
+  const hw=L.w/2+0.5,D=e.ext*2+1.5,pts=[];
+  for(const sg of [1,-1]){const Q=[e.E.x+e.n[0]*hw*sg,e.E.y+e.n[1]*hw*sg],lam=-((Q[0]-e.E.x)*e.a[0]+(Q[1]-e.E.y)*e.a[1])/e.ta;pts.push([Q[0]+e.tx*lam,Q[1]+e.ty*lam])}
+  return [pts[0],pts[1],[pts[1][0]+e.tx*D,pts[1][1]+e.ty*D],[pts[0][0]+e.tx*D,pts[0][1]+e.ty*D]];
+}
+/* by hand: variable width, bend and wobble, drawn as a filled outline */
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);return h>>>0}
+function rng(seed){let s=seed||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function isect(a,b,c,d){const r=[b[0]-a[0],b[1]-a[1]],q=[d[0]-c[0],d[1]-c[1]],den=r[0]*q[1]-r[1]*q[0];if(Math.abs(den)<1e-6)return null;const t=((c[0]-a[0])*q[1]-(c[1]-a[1])*q[0])/den;return[a[0]+r[0]*t,a[1]+r[1]*t]}
+function handPath(t,va,vb,closed0,L,seed){
+  const lump=L.lump||0,pinch=L.pinch||0,nub=L.nub||0,soft=L.soft||0,over=L.over||0,Rn=rng(seed);
+  const len=vb-va,sloppy=closed0&&over>0,extra=sloppy?Math.min(len*0.3,over*5):0,start=sloppy?Rn()*len:0,total=len+extra;
+  const ph=[Rn()*6.283,Rn()*6.283,Rn()*6.283,Rn()*6.283,Rn()*6.283,Rn()*6.283],kq=closed0&&!sloppy?[2,3]:[0.6+Rn()*0.7,1.6+Rn()*1.2],dsign=Rn()<0.5?-1:1;
+  const n=Math.max(12,Math.min(700,Math.ceil(total/0.18)));
+  const P0=[];for(let i=0;i<=n;i++){let sp=start+total*i/n;if(sloppy)sp=sp%len;const q=t.getPointAtLength(va+sp);P0.push([q.x,q.y])}
+  const closed=closed0&&!sloppy;if(closed)P0.pop();
+  /* true corners (cup, triangle, arrowhead): a sample on the vertex, or two samples straddling it */
+  const m0=P0.length,G0=i=>P0[closed?(i+m0)%m0:i];
+  const ang=P0.map((_,i)=>{if(!closed&&(i===0||i===m0-1))return 0;const a=G0(i-1),b=G0(i),c=G0(i+1),ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-b[0],vy=c[1]-b[1];return Math.abs(Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy))});
+  const A_=k=>k>=0&&k<m0?ang[k]:(closed?ang[(k+m0)%m0]:0);
+  let P=[],C=[];
+  for(let i=0;i<m0;i++){
+    const strad=(closed||i+1<m0)&&ang[i]>0.15&&A_(i+1)>0.15&&ang[i]+A_(i+1)>0.6,prevStrad=(closed||i>0)&&A_(i-1)>0.15&&ang[i]>0.15&&A_(i-1)+ang[i]>0.6,vert=!strad&&!prevStrad&&ang[i]>0.5;
+    P.push(P0[i]);C.push(vert);
+    if(strad&&(closed||(i>0&&i+2<m0))){const X=isect(G0(i-1),P0[i],G0(i+1),G0(i+2));if(X&&Math.hypot(X[0]-P0[i][0],X[1]-P0[i][1])<1){P.push(X);C.push(true)}}
+  }
+  let m=P.length;const W=k=>closed?((k%m)+m)%m:Math.max(0,Math.min(m-1,k));
+  const arc=Q=>{const c=[0];for(let i=1;i<Q.length;i++)c.push(c[i-1]+Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]));return c};
+  let cum=arc(P);
+  /* soft: round off elbows by averaging the centerline over a short stretch */
+  if(soft>0){const r=soft*2.2,S2=[],cIdx=[];C.forEach((c,i)=>{if(c)cIdx.push(i)});
+    const nearC=i=>{for(const c of cIdx){let dd=Math.abs(cum[c]-cum[i]);if(closed){const T=cum[m-1];dd=Math.min(dd,T-dd)}if(dd<=r)return true}return false};
+    for(let i=0;i<m;i++){if(L.snap===2&&!nearC(i)){S2.push(P[i]);continue}let sx=P[i][0],sy=P[i][1],cnt=1;
+      for(const d of [-1,1])for(let k=1;k<m;k++){const j=i+d*k;if(!closed&&(j<0||j>=m))break;const jj=W(j);let dist=Math.abs(cum[jj]-cum[i]);if(closed){const T=cum[m-1];dist=Math.min(dist,T-dist)}if(dist>r||k>m/2)break;const wgt=1-dist/r;sx+=P[jj][0]*wgt;sy+=P[jj][1]*wgt;cnt+=wgt}
+      S2.push([sx/cnt,sy/cnt])}
+    if(!closed){S2[0]=P[0];S2[m-1]=P[m-1]}
+    P=S2;C=C.map(()=>false);cum=arc(P)}
+  const tot=closed?cum[m-1]+Math.hypot(P[0][0]-P[m-1][0],P[0][1]-P[m-1][1]):(cum[m-1]||1),U=i=>cum[i]/tot;
+  const nrm=v=>{const l=Math.hypot(v[0],v[1])||1;return[v[0]/l,v[1]/l]};
+  const tan=(Q,i)=>{const a=Q[W(i-1)],b=Q[W(i+1)];return nrm([b[0]-a[0],b[1]-a[1]])};
+  /* lump: slow, uneven wander, in whole cycles around closed loops so the seam doesn't show */
+  const per=lam=>closed?tot/Math.max(1,Math.round(tot/lam)):lam;
+  const lam=[per(11),per(6.5),per(4)];
+  const noise=(sv,o)=>0.6*Math.sin(6.283*sv/lam[0]+ph[o])+0.3*Math.sin(6.283*sv/lam[1]+ph[o+1])+0.1*Math.sin(6.283*sv/lam[2]+ph[o+2]);
+  let bn=[0,0],bamp=0;
+  if(!closed&&L.bend&&len>5){const A=P[0],B=P[m-1],ch=Math.hypot(B[0]-A[0],B[1]-A[1]);
+    const ax=Math.min(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1]))/(ch||1);
+    if(ch/tot>0.97&&!(L.snap===2&&ax<0.27)){let nx=-(B[1]-A[1])/ch,ny=(B[0]-A[0])/ch;if(Math.abs(ny)>0.3?ny>0:nx<0){nx=-nx;ny=-ny}bn=[nx,ny];bamp=L.bend*0.06*tot}}
+  const h0=L.w/2,flatE=!closed&&L.cap!=='round'&&!!(lump||pinch||nub||soft||over);
+  const Q=P.map((p,i)=>{const u=U(i),T=tan(P,i),sv=cum[i];
+    let off=(L.wob||0)*0.35*(0.6*Math.sin(6.283*kq[0]*u+ph[0])+0.4*Math.sin(6.283*kq[1]*u+ph[1]))+lump*0.35*noise(sv,0);
+    if(sloppy){const e=Math.max(0,(sv-(tot-extra*1.4))/(extra*1.4||1));off+=dsign*over*h0*0.9*e*e}
+    if(L.snap&&!closed){const x=Math.min(1,Math.min(sv,tot-sv)/1.5);off*=x*x*(3-2*x)}
+    if(flatE){const x=Math.min(1,Math.min(sv,tot-sv)/3);off*=x*x*(3-2*x)}
+    let b=bamp*Math.sin(Math.PI*u);if(flatE){const x=Math.min(1,Math.min(sv,tot-sv)/3);b*=x*x*(3-2*x)}return[p[0]+bn[0]*b-T[1]*off,p[1]+bn[1]*b+T[0]*off]});
+  /* pinch at bends: measure how much the line turns over about a unit either side */
+  const kk=Math.max(2,Math.round(1.2/(tot/m)));
+  const turn=Q.map((q,i)=>{if(!closed&&(i<kk||i>m-1-kk))return 0;const a=Q[W(i-kk)],b=Q[W(i+kk)],d1=nrm([q[0]-a[0],q[1]-a[1]]),d2=nrm([b[0]-q[0],b[1]-q[1]]);return Math.acos(Math.max(-1,Math.min(1,d1[0]*d2[0]+d1[1]*d2[1])))});
+  const tap=closed?0:(L.taper||0)*Math.min(1,tot/10);
+  const Hh=Q.map((q,i)=>{const u=U(i),Tt=tan(Q,i);let f=1;
+    if(u<0.2)f-=tap*0.32*Math.pow(1-u/0.2,1.5);if(u>0.62)f-=tap*0.5*Math.pow((u-0.62)/0.38,1.6);f+=tap*0.06*Math.sin(Math.PI*u);
+    f*=1+(L.nib||0)*(Math.abs(Tt[1])-0.5)*1.1;f*=1+(L.wob||0)*0.14*Math.sin(6.283*(closed?3:2.2)*u+ph[2]);
+    f*=1+lump*0.22*noise(cum[i],3);
+    f*=1-pinch*0.36*Math.min(1,turn[i]/1.0);if(!closed)f*=1+pinch*0.12*Math.sin(Math.PI*u);
+    if(!closed&&nub){const de=Math.min(cum[i],tot-cum[i]);f*=1+nub*0.2*Math.exp(-de/1.0)}
+    if(flatE){const x=Math.min(1,Math.min(cum[i],tot-cum[i])/3),e=x*x*(3-2*x);f=1+(f-1)*e}
+    return h0*Math.max(0.25,f)});
+  /* drawn by a dude: lay the line down like a fat marker, as overlapping round-ended runs. No outline to fold over itself. */
+  if(lump||pinch||nub||soft||over){
+    const pt2=v=>f2(v[0])+' '+f2(v[1]);let QQ=Q,HH=Hh,caps='';
+    /* flat terminals: run the line a little past each end, then mask it off on a clean face (cut level when Level cuts is on) with its two corners eased */
+    let mdef='',mref='';
+    if(!closed&&L.cap!=='round'&&tot>2){
+      const P=(p,v,sc)=>[p[0]+v[0]*sc,p[1]+v[1]*sc];
+      const info=end=>{const i0=end?m-1:0,dir=end?-1:1,E=Q[i0],h=Hh[i0];let j=i0;
+        for(let k=1;k<m;k++){const jj=i0+dir*k;if(jj<0||jj>=m)break;j=jj;if(Math.hypot(Q[jj][0]-E[0],Q[jj][1]-E[1])>0.6)break}
+        const t=nrm([E[0]-Q[j][0],E[1]-Q[j][1]]),n=[-t[1],t[0]];let a=t;
+        if((L.axis||L.snap)&&(L.axis||Math.min(Math.abs(t[0]),Math.abs(t[1]))<=0.03))a=Math.abs(t[1])>=Math.abs(t[0])-0.001?[0,t[1]>0?1:-1]:[t[0]>0?1:-1,0];
+        const ta=t[0]*a[0]+t[1]*a[1],K=[];
+        /* on the grid: slide the end face so it sits exactly on a whole grid line */
+        let E0=E;if(L.snap&&(a[0]===0||a[1]===0)){const ax2=a[0]!==0?0:1,c0=E[ax2],sh=(Math.round(c0)-c0)/t[ax2];if(Math.abs(sh)<1.5)E0=P(E,t,sh)}
+        for(const sg of [1,-1]){const Q0=P(E0,n,h*sg),lam=-((Q0[0]-E0[0])*a[0]+(Q0[1]-E0[1])*a[1])/ta;K.push({p:P(Q0,t,lam),lam,side:[n[0]*sg,n[1]*sg]})}
+        const sh0=V2d(E0,E,t);return {E,E0,a,t,n,h,K,i0,dir,ext:Math.max(K[0].lam,K[1].lam,0)+Math.max(0,sh0)+h+0.6}};
+      function V2d(a2,b2,t2){return (a2[0]-b2[0])*t2[0]+(a2[1]-b2[1])*t2[1]}
+      const cs=info(0),ce=info(1),ext=c=>{const o=[],steps=Math.max(2,Math.ceil(c.ext/0.3));for(let k=1;k<=steps;k++)o.push(P(c.E,c.t,c.ext*k/steps));return o};
+      const es=ext(cs),ee=ext(ce);
+      QQ=es.slice().reverse().concat(Q,ee);HH=es.map(()=>cs.h).concat(Hh,ee.map(()=>ce.h));
+      const id='gm'+(++MID),poly=c=>{const R0=Math.max(0,(L.er==null?0.4:L.er)*c.h),NQ=QQ.length;
+        /* the stroke's real outline on one side, walked in from the tip of this end */
+        const side=(sv)=>{const o2=[],st=c.dir>0?0:NQ-1;let acc=0;for(let i=st;i>=0&&i<NQ;i+=c.dir){const T=nrm([QQ[Math.min(NQ-1,i+1)][0]-QQ[Math.max(0,i-1)][0],QQ[Math.min(NQ-1,i+1)][1]-QQ[Math.max(0,i-1)][1]]);let N=[-T[1],T[0]];if(N[0]*sv[0]+N[1]*sv[1]<0)N=[-N[0],-N[1]];
+            const e=[QQ[i][0]+N[0]*HH[i],QQ[i][1]+N[1]*HH[i]];if(o2.length)acc+=Math.hypot(e[0]-o2[o2.length-1][0],e[1]-o2[o2.length-1][1]);o2.push(e);if(acc>c.ext+6)break}
+          const sd=e=>(e[0]-c.E0[0])*c.a[0]+(e[1]-c.E0[1])*c.a[1];
+          for(let i=1;i<o2.length;i++){const s0=sd(o2[i-1]),s1=sd(o2[i]);if(s0>0&&s1<=0){const u=s0/(s0-s1),k=[o2[i-1][0]+(o2[i][0]-o2[i-1][0])*u,o2[i-1][1]+(o2[i][1]-o2[i-1][1])*u];return [k].concat(o2.slice(i))}}return null};
+        const at=(pl,dist)=>{let r=dist;for(let i=1;i<pl.length;i++){const l=Math.hypot(pl[i][0]-pl[i-1][0],pl[i][1]-pl[i-1][1]);if(l>=r&&l>0){const u=r/l;return[pl[i-1][0]+(pl[i][0]-pl[i-1][0])*u,pl[i-1][1]+(pl[i][1]-pl[i-1][1])*u]}r-=l}return pl[pl.length-1]};
+        let s0=side(c.K[0].side),s1=side(c.K[1].side);
+        const bk=[-c.t[0],-c.t[1]];if(!s0)s0=[c.K[0].p,P(c.K[0].p,bk,8)];if(!s1)s1=[c.K[1].p,P(c.K[1].p,bk,8)];
+        const k0=s0[0],k1=s1[0],fl=Math.hypot(k1[0]-k0[0],k1[1]-k0[1])||1,fd=[(k1[0]-k0[0])/fl,(k1[1]-k0[1])/fl];
+        /* a true fillet of the same radius at both corners, whatever angle the end face makes with the stroke */
+        const ang2=(u,w2)=>Math.acos(Math.max(-1,Math.min(1,u[0]*w2[0]+u[1]*w2[1]))),dirB=(pl,k)=>{const q=at(pl,0.8),v=nrm([q[0]-k[0],q[1]-k[1]]);return v[0]*bk[0]+v[1]*bk[1]>0.7?v:bk};
+        let d0=R0/Math.tan(Math.max(0.05,ang2(dirB(s0,k0),fd))/2),d1=R0/Math.tan(Math.max(0.05,ang2(dirB(s1,k1),[-fd[0],-fd[1]]))/2);
+        const cap=fl*0.96/((d0+d1)||1);if(cap<1){d0*=cap;d1*=cap}d0=Math.min(d0,c.h*2.5);d1=Math.min(d1,c.h*2.5);
+        const r=Math.max(d0,d1),o=1.2,D=c.ext+c.h+r+2;
+        const A1=at(s0,d0),A=P(A1,c.K[0].side,o),c0=P(k0,fd,d0),c1=P(k1,fd,-d1),B1=at(s1,d1),Bq=P(B1,c.K[1].side,o);
+        return '<path d="M'+pt2(A)+'L'+pt2(A1)+'Q'+pt2(k0)+' '+pt2(c0)+'L'+pt2(c1)+'Q'+pt2(k1)+' '+pt2(B1)+'L'+pt2(Bq)+'L'+pt2(P(Bq,c.t,D))+'L'+pt2(P(A,c.t,D))+'Z" fill="#000" stroke="none"/>'};
+      mdef='<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="96" height="96"><rect x="-24" y="-24" width="96" height="96" fill="#fff" stroke="none"/>'+poly(cs)+poly(ce)+'</mask>';mref=' mask="url(#'+id+')"';
+    }
+    const mm=QQ.length,idx=[];for(let i=0;i<mm;i++)idx.push(i);if(closed)idx.push(0);
+    let out='',run=[idx[0]],wq=Math.round(HH[idx[0]]*2/0.04)*0.04;
+    const flush=()=>{if(run.length>1)out+='<path d="M'+run.map(k=>pt2(QQ[k])).join('L')+'" stroke-width="'+f2(wq)+'"/>';else out+='<circle cx="'+f2(QQ[run[0]][0])+'" cy="'+f2(QQ[run[0]][1])+'" r="'+f2(wq/2)+'" fill="currentColor" stroke="none"/>'};
+    for(let a=1;a<idx.length;a++){const k=idx[a],w2=Math.round(HH[k]*2/0.04)*0.04;run.push(k);if(Math.abs(w2-wq)>1e-6){flush();run=[k];wq=w2}}
+    flush();
+    return {svg:'<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'+mref+'>'+out+'</g>',defs:mdef};
+  }
+  const L1=[],L2=[];
+  for(let i=0;i<m;i++){const q=Q[i],T=tan(Q,i),N=[-T[1],T[0]],h=Hh[i];L1.push([q[0]+N[0]*h,q[1]+N[1]*h]);L2.push([q[0]-N[0]*h,q[1]-N[1]*h])}
+  /* sharp corners: outer side gets a true miter, inner side snaps to the inner miter so the outline never folds */
+  for(let c=0;c<m;c++){if(!C[c])continue;
+    const q=Q[c],far=dir=>{for(let k=1;k<m;k++){const j=closed?W(c+dir*k):c+dir*k;if(j<0||j>=m)return W(c+dir);if(Math.hypot(Q[j][0]-q[0],Q[j][1]-q[1])>0.6)return j}return W(c+dir)},ia=far(-1),ib=far(1),a=Q[ia],b=Q[ib],d1=nrm([q[0]-a[0],q[1]-a[1]]),d2=nrm([b[0]-q[0],b[1]-q[1]]),n1=[-d1[1],d1[0]],n2=[-d2[1],d2[0]];
+    const N=nrm([n1[0]+n2[0],n1[1]+n2[1]]),h=Hh[c],h1=Hh[ia],h2=Hh[ib];
+    const miter=sg=>{const X=isect([a[0]+n1[0]*sg*h1,a[1]+n1[1]*sg*h1],[q[0]+n1[0]*sg*h1,q[1]+n1[1]*sg*h1],[q[0]+n2[0]*sg*h2,q[1]+n2[1]*sg*h2],[b[0]+n2[0]*sg*h2,b[1]+n2[1]*sg*h2]);
+      if(!X||Math.hypot(X[0]-q[0],X[1]-q[1])>4*h)return[q[0]+N[0]*sg*h,q[1]+N[1]*sg*h];return X};
+    const M1=miter(1),M2=miter(-1);L1[c]=M1;L2[c]=M2;
+    const innerIsL1=d2[0]*N[0]+d2[1]*N[1]>0,Mi=innerIsL1?M1:M2,side=innerIsL1?L1:L2;
+    for(const dir of [-1,1]){const dd=dir<0?d1:d2,reach=Math.abs((Mi[0]-q[0])*dd[0]+(Mi[1]-q[1])*dd[1])+0.12;
+      for(let k=1;k<m;k++){const j=closed?W(c+dir*k):c+dir*k;if(j<0||j>=m)break;const along=dir*((Q[j][0]-q[0])*dd[0]+(Q[j][1]-q[1])*dd[1]);if(along>reach)break;side[j]=Mi}}
+  }
+  const pt=v=>f2(v[0])+' '+f2(v[1]);
+  if(closed)return 'M'+L1.map(pt).join('L')+'Z M'+L2.reverse().map(pt).join('L')+'Z';
+  const poly=L1.concat(L2.slice().reverse());let out='M'+poly.map(pt).join('L')+'Z';
+  if(L.cap==='round'){let ar=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];ar+=p[0]*q[1]-q[0]*p[1]}const sw=ar>0?1:0;
+    for(const i of [0,m-1]){const c=Q[i],r=Hh[i];out+='M'+f2(c[0]+r)+' '+f2(c[1])+'A'+f2(r)+' '+f2(r)+' 0 1 '+sw+' '+f2(c[0]-r)+' '+f2(c[1])+'A'+f2(r)+' '+f2(r)+' 0 1 '+sw+' '+f2(c[0]+r)+' '+f2(c[1])+'Z'}}
+  return out;
+}
+function numWalk(d,fn){
+  const t=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g),N={M:2,L:2,H:1,V:1,Q:4,T:2,C:6,S:4,A:7};let out='',i=0,cmd='';
+  while(i<t.length){if(/[a-zA-Z]/.test(t[i])){cmd=t[i++];out+=cmd;if(/z/i.test(cmd))continue}
+    const U=cmd.toUpperCase(),n=N[U],p=t.slice(i,i+n).map(Number);i+=n;out+=fn(U,cmd!==U,p,n).map(f2).join(' ')+' '}
+  return out.trim();
+}
+/* snap: anchors land on the grid, control points on the half step */
+const snapPath=(d,g,off)=>numWalk(d,(U,rel,p,n)=>{off=rel?0:(off||0);const sn=(v,s)=>s===g?Math.round((v-off)/s)*s+off:Math.round(v/s)*s;
+  if(U==='A')return[sn(p[0],g/2),sn(p[1],g/2),p[2],p[3],p[4],sn(p[5],g),sn(p[6],g)];
+  if(U==='H'||U==='V')return[sn(p[0],g)];return p.map((v,j)=>sn(v,j>=n-2?g:g/2))});
+/* jitter for plain-line parts (arrow, cup, rays, lines) when Vary is on */
+const jitterPath=(d,Rv,a)=>numWalk(d,(U,rel,p,n)=>{const j=()=>(Rv()*2-1)*a;if(rel)return p;if(U==='A')return[...p.slice(0,5),p[5]+j(),p[6]+j()];return p.map(v=>v+j())});
+function build(id,L,extra){
+  /* on the grid: whole-unit weight, and centerlines offset by half a unit for odd weights so stroke edges land on whole units */
+  if(L.snap)L=Object.assign({},L,{w:Math.max(1,Math.round(L.w))});
+  if(L.snap===2)L=Object.assign({},L,{lump:0,pinch:0,nub:0,wob:0,bend:0,lean:0,over:0,taper:0,nib:0});
+  const vs=L.vseedOverride!=null?L.vseedOverride:((L.vseeds||{})[id]||0),Rv=(L.vary>0&&vs>0)?rng(hash(id+'#'+vs)):null;
+  meas.innerHTML=G[id].f(H(L,Rv));
+  const k=L.k,g=L.snap?1:0,go=g&&(Math.round(L.w)%2)?0.5:0,SN=(v,st)=>g?(st===g?Math.round((v-go)/st)*st+go:Math.round(v/st)*st):v,X=x=>SN(24+(x-24)*k,g),paths=[];let body='';
+  for(const el of [...meas.children]){
+    const b=L.gap>0?(el.getAttribute('data-b')||''):'';
+    if(el.tagName==='path'&&g&&el.hasAttribute('data-fin')){paths.push({d:el.getAttribute('d'),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
+    if(el.tagName==='path'&&L.snap===2){let d0=el.getAttribute('d');if(Rv)d0=jitterPath(d0,Rv,0.8*L.vary);paths.push({d:lockRaw(txPath(d0,k),L.w),b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
+    if(el.tagName==='path'){let d0=el.getAttribute('d');if(Rv&&!el.hasAttribute('data-v'))d0=jitterPath(d0,Rv,0.8*L.vary);let d1;if(el.hasAttribute('data-c')){const c0=+el.getAttribute('data-c'),dx=(24+(c0-24)*k)-c0;d1=numWalk(d0,(U,rel,p,n)=>rel?p:U==='V'?p:U==='H'?[p[0]+dx]:p.map((v,j)=>j%2===0?v+dx:v))}else d1=txPath(d0,k);
+      if(g)d1=snapPath(d1,g,go);paths.push({d:d1,b,g:el.hasAttribute('data-g'),nb:el.hasAttribute('data-nb')});continue}
+    if(el.tagName!=='circle')continue;
+    if(el.hasAttribute('data-box')){const[L0,T0,R0,B0]=el.getAttribute('data-box').split(' ').map(Number),mx=(L0+R0)/2,my=(T0+B0)/2;
+      if(el.getAttribute('fill')==='currentColor'){
+        if(el.hasAttribute('data-dot')&&L.dot)body+='<rect x="'+L0+'" y="'+T0+'" width="'+(R0-L0)+'" height="'+(B0-T0)+'" rx="'+f2((R0-L0)*.1)+'" fill="currentColor" stroke="none"/>';
+        else body+='<ellipse cx="'+mx+'" cy="'+my+'" rx="'+((R0-L0)/2)+'" ry="'+((B0-T0)/2)+'" fill="currentColor" stroke="none"/>';
+        continue}
+      const W2=R0-L0-L.w,H2=B0-T0-L.w;
+      if(L.round!=='circle'&&!el.hasAttribute('data-round'))paths.push({d:rrect(mx,my,W2,H2,L.round),b:''});
+      else paths.push({d:'M'+f2(mx+W2/2)+' '+my+'A'+f2(W2/2)+' '+f2(H2/2)+' 0 1 1 '+f2(mx-W2/2)+' '+my+'A'+f2(W2/2)+' '+f2(H2/2)+' 0 1 1 '+f2(mx+W2/2)+' '+my+'Z',b:''});
+      continue}
+    const cx=+el.getAttribute('cx'),cy=SN(+el.getAttribute('cy'),g),r=+el.getAttribute('r');
+    if(el.getAttribute('fill')==='currentColor'){
+      if(el.hasAttribute('data-dot')&&L.dot){const s=r*1.8;body+='<rect x="'+f2(X(cx)-s/2)+'" y="'+f2(cy-s/2)+'" width="'+f2(s)+'" height="'+f2(s)+'" rx="'+f2(r*.18)+'" fill="currentColor" stroke="none"/>'}
+      else body+='<circle cx="'+f2(X(cx))+'" cy="'+cy+'" r="'+r+'" fill="currentColor" stroke="none"/>';
+      continue;
+    }
+    if(L.round!=='circle'&&r>=5&&!el.hasAttribute('data-round'))paths.push({d:rrect(X(cx),cy,Math.max(1,SN(2*r*k,g)),Math.max(1,SN(2*r,g)),L.round),b:''});
+    else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){const ex=X(cx),rx=r*k;paths.push({d:'M'+f2(ex+rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex-rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex+rx)+' '+cy+'Z',b:''})}
+    else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*k)+'" ry="'+r+'"/>';
+  }
+  let defs='',PI=0;const hand=!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over);
+  for(const p of paths)for(const d of (p.b?[p.d]:p.d.split(/(?=M)/).filter(x=>x.trim()))){
+    const t=document.createElementNS(NS,'path');t.setAttribute('d',d);meas.appendChild(t);const len=t.getTotalLength();
+    let dash='',s0=0,e0=len;
+    if(p.b){
+      let g=L.gap+(L.cap==='round'?L.w/2:0);if(p.b.includes('+'))g+=L.w/2;if(p.b.includes('^'))g+=L.w*0.71;if(p.b.includes('!'))g+=L.w*0.9;
+      const m=p.b[0],n=m==='b'?2:1;
+      if(len-n*g>2){dash=m==='s'?'0 '+f2(g)+' '+f2(len)+' '+f2(len):m==='e'?f2(len-g)+' '+f2(len):'0 '+f2(g)+' '+f2(len-2*g)+' '+f2(len);if(m!=='e')s0=g;if(m!=='s')e0=len-g}
+    }
+    let mk='',dd=d,VA=s0,VB=e0;
+    if(L.axis&&L.cap==='butt'&&!/z/i.test(d)&&len>3&&!(L.lump||L.pinch||L.nub||L.soft||L.over)){
+      const sR=s0===0,eR=e0===len,es=endInfo(t,s0,1,L),ee=endInfo(t,e0,-1,L);
+      if(es||ee){
+        const pre=es&&sR?es.ext:0;
+        if(es&&sR)dd=d.replace(/^M\s*(-?[\d.]+)[ ,]+(-?[\d.]+)/,(m0,x,y)=>'M'+f2(es.E.x+es.tx*es.ext)+' '+f2(es.E.y+es.ty*es.ext)+'L'+x+' '+y);
+        if(ee&&eR)dd+='L'+f2(ee.E.x+ee.tx*ee.ext)+' '+f2(ee.E.y+ee.ty*ee.ext);
+        const nl=len+pre+(ee&&eR?ee.ext:0),va=sR?0:pre+s0-(es?es.ext:0),vb=eR?nl:pre+e0+(ee?ee.ext:0);VA=va;VB=vb;
+        if(dash||(es&&!sR)||(ee&&!eR))dash='0 '+f2(va)+' '+f2(vb-va)+' '+f2(nl*2);
+        const polys=[es,ee].filter(Boolean).map(e=>cutPoly(e,L)),id='gm'+(++MID);mk=' mask="url(#'+id+')"';
+        defs+='<mask id="'+id+'" maskUnits="userSpaceOnUse" x="-24" y="-24" width="96" height="96"><rect x="-24" y="-24" width="96" height="96" fill="#fff" stroke="none"/>'+polys.map(q=>'<polygon points="'+q.map(v=>f2(v[0])+','+f2(v[1])).join(' ')+'" fill="#000" stroke="none"/>').join('')+'</mask>';
+      }
+    }
+    if(hand){t.setAttribute('d',dd);const hp=handPath(t,VA,VB,/z/i.test(d),p.nb?Object.assign({},L,{bend:0}):L,hash(id+'|'+(PI++)+'|'+(L.seed||0)));
+      if(typeof hp==='string')body+='<path d="'+hp+'" fill="currentColor" stroke="none"'+mk+'/>';else{defs+=hp.defs||'';body+=mk?'<g'+mk+'>'+hp.svg+'</g>':hp.svg}}
+    else body+='<path d="'+dd+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+mk+'/>';
+    t.remove();
+  }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="'+L.w+'" stroke-linecap="'+L.cap+'" stroke-linejoin="'+L.join+'" stroke-miterlimit="10"'+(extra||'')+'>'+(defs?'<defs>'+defs+'</defs>':'')+(L.lean?'<g transform="rotate('+L.lean+' 24 24)">'+body+'</g>':body)+'</svg>';
+}
+const g=(id,extra)=>build(id,S,extra||' aria-hidden="true"');
+
+
+const $=id=>document.getElementById(id);
+const DUDE_OFF={lump:0,pinch:0,nub:0,soft:0,over:0,lean:0};
+const DUDES=[['Off',Object.assign({},DUDE_OFF,{taper:0,wob:0,bend:0})],
+  ['Rory railroad',{cr:false,cro:2.45,cri:1.1,w:3.2,k:0.82,round:'circle',dot:false,box:false,cap:'butt',er:0.4,gap:2,axis:true,lump:0,pinch:0.2,nub:0,soft:0.4,over:0,lean:0,taper:0,nib:0,bend:0.35,wob:0,seed:0,snap:1}],
+  ['Rory dudes',{w:2.7,k:0.84,round:'rail',dot:false,box:false,cap:'round',gap:2,axis:false,lump:0,pinch:0.24,nub:0.12,soft:0.6,over:0,lean:-2,taper:0,nib:0,bend:0.5,wob:0.3,seed:0}],
+  ['Subtle',{w:4.4,cap:'round',axis:false,dot:false,lump:0.35,pinch:0.3,nub:0.3,soft:0.35,over:0.3,lean:0,wob:0.15,bend:0.3,taper:0,nib:0}],
+  ['In between',{w:4.9,cap:'round',axis:false,dot:false,lump:0.65,pinch:0.5,nub:0.5,soft:0.6,over:0.6,lean:-2,wob:0.3,bend:0.5,taper:0,nib:0}],
+  ['Full dude',{w:5.4,cap:'round',axis:false,dot:false,lump:1,pinch:0.75,nub:0.8,soft:1,over:1,lean:-4,wob:0.45,bend:0.7,taper:0,nib:0}]];
+const HANDS=[['Clean',{taper:0,nib:0,bend:0,wob:0}],['Marker',{taper:0.65,nib:0,bend:0,wob:0.3}],['Nib',{taper:0.15,nib:0.6,bend:0,wob:0}],['Swoosh',{taper:0.3,nib:0,bend:1,wob:0}],['Sign painter',{taper:0.45,nib:0.25,bend:0.6,wob:0.45}]];
+const REFS=[['clean','B · Railroad, clean'],['current','Current live drawing'],['cut','A · Cut'],['rail','B · Railroad'],['box','C · Boxcar']];
+const refL=v=>v==='clean'?Object.assign({},LV[2],{taper:0,nib:0,bend:0,wob:0}):Object.assign({},LV.find(l=>l.id===v));
+const GRP=['Grammar','Pages','Offerings','UI'],ORDER=A.filter(a=>a.g!=='Study').map((a,i)=>[a,i]).sort((p,q)=>(GRP.indexOf(p[0].g)-GRP.indexOf(q[0].g))||p[1]-q[1]).map(p=>p[0]);
+let PICK='production',VIEW='single',REF='clean';
+let Z={s:1,cx:24,cy:24}; // zoom factor relative to fit, view center in glyph units
+
+/* ---- stage drawing ---- */
+function inner(svgStr){
+  const d=document.createElement('div');d.innerHTML=svgStr;const r=d.firstChild;
+  let at='';for(const a of ['fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','stroke-miterlimit'])if(r.getAttribute(a))at+=' '+a+'="'+r.getAttribute(a)+'"';
+  return '<g'+at+'>'+r.innerHTML+'</g>';
+}
+function vb(el){
+  const r=el.getBoundingClientRect(),asp=r.width/r.height,base=56/Z.s;
+  let w,h;if(asp>=1){h=base;w=base*asp}else{w=base;h=base/asp}
+  return {x:Z.cx-w/2,y:Z.cy-h/2,w,h,px:r.width/w};
+}
+function overlays(v){
+  let o='';
+  if($('o-pix').checked&&v.px>14){o+='<g stroke="currentColor" stroke-width="'+(0.5/v.px)+'" opacity=".18">';for(let i=Math.floor(v.x/0.25)*0.25;i<v.x+v.w;i+=0.25)o+='<path d="M'+i+' '+v.y+'V'+(v.y+v.h)+'"/>';for(let j=Math.floor(v.y/0.25)*0.25;j<v.y+v.h;j+=0.25)o+='<path d="M'+v.x+' '+j+'H'+(v.x+v.w)+'"/>';o+='</g>'}
+  if($('o-grid').checked){o+='<g stroke="currentColor" fill="none">';for(let i=0;i<=48;i+=1){const major=i%12===0,mid=i%4===0;if(!mid&&v.px<18)continue;o+='<path d="M'+i+' 0V48M0 '+i+'H48" stroke-width="'+((major?1.2:mid?0.8:0.5)/v.px)+'" opacity="'+(major?.32:mid?.2:.1)+'"/>'}o+='<rect x="0" y="0" width="48" height="48" stroke-width="'+(1.2/v.px)+'" opacity=".4"/></g>'}
+  if($('o-live').checked)o+='<rect x="4" y="4" width="40" height="40" fill="none" stroke="currentColor" stroke-width="'+(1/v.px)+'" stroke-dasharray="'+(3/v.px)+' '+(3/v.px)+'" opacity=".5"/>';
+  if($('o-key').checked)o+='<path d="M-20 10H68M-20 38H68" stroke="currentColor" stroke-width="'+(1/v.px)+'" stroke-dasharray="'+(5/v.px)+' '+(4/v.px)+'" opacity=".45"/>';
+  return o;
+}
+function skeleton(L){
+  const sk=Object.assign({},L,{taper:0,nib:0,bend:0,wob:0,axis:false,cap:'butt',join:'miter'});
+  sk.w=0.001;const raw=build(PICK,sk).replace(/<(rect|circle)[^>]*fill="currentColor"[^>]*\/>/g,'');
+  return '<g opacity=".9" style="color:var(--bg)" stroke-width="'+(1.5/lastPx)+'">'+inner(raw).replace(/stroke-width="[^"]*"/,'')+'</g>';
+}
+let lastPx=10,FT=0,FTOK=0;
+function drawPane(svg,L,ghost){
+  const v=vb(svg);lastPx=v.px;
+  svg.setAttribute('viewBox',v.x+' '+v.y+' '+v.w+' '+v.h);
+  let h=overlays(v);
+  if(ghost)h+='<g opacity=".28">'+inner(build(PICK,ghost))+'</g>';
+  const fin=$('o-final').checked&&L===S;
+  if(!fin)h+=inner(build(PICK,L));
+  if($('o-skel').checked)h+=skeleton(L);
+  svg.innerHTML=h;
+  if(fin){const tok=++FTOK;clearTimeout(FT);FT=setTimeout(async()=>{const r=await simplified(PICK,'currentColor');if(tok!==FTOK)return;
+    let bx=r.boxes.map(b=>'<rect x="'+b[0]+'" y="'+b[1]+'" width="'+(b[2]-b[0])+'" height="'+(b[3]-b[1])+'" fill="none" stroke="currentColor" stroke-width="'+(1/lastPx)+'" stroke-dasharray="'+(4/lastPx)+' '+(3/lastPx)+'" opacity=".55"/>').join('');
+    svg.insertAdjacentHTML('beforeend','<path d="'+r.d+'" fill="currentColor" fill-rule="evenodd"/>'+bx);msg(r.anchors+' anchors')},120)}
+}
+let VBASE=1;
+function variants(){
+  const cur=(S.vseeds||{})[PICK]||0,seeds=[0];for(let i=0;i<11;i++)seeds.push(VBASE+i);
+  const L=Object.assign({},S,{vary:S.vary||0.6});
+  $('vgrid').innerHTML=seeds.map(sd=>'<button data-vs="'+sd+'" aria-pressed="'+(sd===cur)+'">'+build(PICK,Object.assign({},L,{vseedOverride:sd}),' aria-hidden="true"')+'<span class="mono">'+(sd===0?'Original':'Variant '+sd)+'</span></button>').join('')+
+    '<button id="v-more"><span class="mono">More variants →</span></button>';
+}
+function stage(){
+  const vv=VIEW==='variants';$('vgrid').style.display=vv?'grid':'none';if(vv){variants();}
+  const split=VIEW==='split';$('stages').classList.remove('trio');$('paneC').style.display='none';
+  $('stages').classList.toggle('split',split);$('paneB').style.display=split?'':'none';
+  const trio=VIEW==='trio';$('stages').classList.toggle('trio',trio);$('paneC').style.display=trio?'':'none';if(trio)$('stages').classList.remove('split');
+  document.querySelectorAll('.use').forEach(b=>b.style.display=trio?'':'none');
+  if(trio){$('paneB').style.display='';[['A',3],['B',4],['C',5]].forEach(([p,i])=>{$('lab'+p).textContent=DUDES[i][0];drawPane($('st'+p),Object.assign({},S,DUDES[i][1]))});return}
+  $('labA').textContent=VIEW==='overlay'?'Current settings, over '+REFS.find(r=>r[0]===REF)[1]:'Current settings';
+  $('labB').textContent=REFS.find(r=>r[0]===REF)[1];
+  drawPane($('stA'),S,VIEW==='overlay'?refL(REF):null);
+  if(split)drawPane($('stB'),refL(REF));
+}
+
+/* ---- sizes + strip ---- */
+function sizes(){
+  $('sizes').innerHTML=[16,20,24,32,48,96].map(s=>'<div>'+build(PICK,S,' width="'+s+'" height="'+s+'" aria-hidden="true"')+'<span class="mono">'+s+'</span></div>').join('')+'<span class="type">'+build(PICK,S,' aria-hidden="true"')+G[PICK].nm+'</span>';
+}
+function strip(){
+  let h='',last='';
+  for(const a of ORDER){if(last&&a.g!==last)h+='<span class="sep"></span>';last=a.g;h+='<button data-id="'+a.id+'" aria-pressed="'+(a.id===PICK)+'" title="'+a.nm+(a.g==='Grammar'?'':' · '+a.m)+'">'+build(a.id,S,' aria-hidden="true"')+'</button>'}
+  $('strip').innerHTML=h;
+}
+function pickMark(){$('strip').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===PICK)));$('pick').value=PICK}
+
+/* ---- controls ---- */
+const KEYS=['cr','cro','cri','w','k','round','dot','box','cap','er','gap','axis','snap','vary','vseeds','lump','pinch','nub','soft','over','lean','taper','nib','bend','wob','seed'];
+function sync(){
+  document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k,v=S[k];if(el.type==='checkbox')el.checked=!!v;else el.value=v==null?(el.tagName==='SELECT'&&k!=='snap'?el.value:0):String(v)});
+  $('dudes').innerHTML=DUDES.map(([n,o],i)=>'<button class="pill" data-dude="'+i+'" aria-pressed="'+Object.keys(o).every(k=>(S[k]||0)===(o[k]||0))+'">'+n+'</button>').join('');
+  const out={};for(const k of KEYS)out[k]=S[k];$('json').value=JSON.stringify(out);
+}
+const LV_MATCH=l=>['w','k','round','dot','box','gap','axis','cap'].every(k=>l[k]===S[k]);
+let raf=0;
+function redraw(full){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{stage();sizes();if(full)strip();sync()})}
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('input',()=>{
+  const k=el.dataset.k;let v=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?(k==='snap'?parseFloat(el.value):el.value):parseFloat(el.value);if(typeof v==='number'&&isNaN(v))return;
+  S[k]=v;S.id='custom';redraw(true);
+}));
+document.addEventListener('click',e=>{
+  const l=e.target.closest('[data-lv]');if(l){const keep={taper:S.taper,nib:S.nib,bend:S.bend,wob:S.wob,seed:S.seed};S=Object.assign({},LV.find(x=>x.id===l.dataset.lv),l.dataset.lv==='current'?{}:keep);redraw(true);return}
+  const h=e.target.closest('[data-hand]');if(h){Object.assign(S,HANDS[+h.dataset.hand][1]);if(S.cap==='round'){S.cap='butt';S.join='miter'}redraw(true);return}
+  const dd=e.target.closest('[data-dude]');if(dd){Object.assign(S,DUDES[+dd.dataset.dude][1]);if(+dd.dataset.dude===0){S.cap='butt';S.axis=true;S.w=4.4;S.dot=true}redraw(true);return}
+  const us=e.target.closest('[data-use]');if(us){Object.assign(S,DUDES[+us.dataset.use+3][1]);VIEW='single';$('view').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v==='single')));redraw(true);return}
+  const vb=e.target.closest('[data-vs]');if(vb){S.vseeds=Object.assign({},S.vseeds);const sd=+vb.dataset.vs;if(sd)S.vseeds[PICK]=sd;else delete S.vseeds[PICK];if(sd&&!S.vary)S.vary=0.6;redraw(true);return}
+  if(e.target.closest('#v-more')){VBASE+=11;stage();return}
+  const s=e.target.closest('.strip button');if(s){PICK=s.dataset.id;pickMark();redraw(false);return}
+  const z=e.target.closest('[data-z]');if(z){Z=z.dataset.z==='fit'?{s:1,cx:24,cy:24}:{s:+z.dataset.z,cx:Z.cx,cy:Z.cy};stage()}
+});
+$('pick').innerHTML=['Grammar','Pages','Offerings','UI'].map(gr=>'<optgroup label="'+gr+'">'+ORDER.filter(a=>a.g===gr).map(a=>'<option value="'+a.id+'">'+a.nm+(gr==='Grammar'?'':' · '+a.m)+'</option>').join('')+'</optgroup>').join('');
+$('pick').addEventListener('change',e=>{PICK=e.target.value;pickMark();redraw(false)});
+const step=d=>{const i=ORDER.findIndex(a=>a.id===PICK);PICK=ORDER[(i+d+ORDER.length)%ORDER.length].id;pickMark();redraw(false)};
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+$('ref').innerHTML=REFS.map(r=>'<option value="'+r[0]+'">'+r[1]+'</option>').join('');
+$('ref').addEventListener('change',e=>{REF=e.target.value;stage()});
+['o-grid','o-key','o-skel','o-pix','o-live','o-final'].forEach(id=>$(id).addEventListener('change',stage));
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;VIEW=b.dataset.v;$('view').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));stage()});
+$('theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.body.classList.toggle('dark',b.dataset.v==='dark');$('theme').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+$('copy').addEventListener('click',e=>{const t=$('json');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy settings',1400)},()=>{})}catch(_){}});
+$('v-one').addEventListener('click',()=>{S.vseeds=Object.assign({},S.vseeds);S.vseeds[PICK]=1+Math.floor(Math.random()*9999);if(!S.vary)S.vary=0.6;redraw(true)});
+$('v-all').addEventListener('click',()=>{S.vseeds={};for(const a of ORDER)S.vseeds[a.id]=1+Math.floor(Math.random()*9999);if(!S.vary)S.vary=0.6;redraw(true)});
+$('v-reset').addEventListener('click',()=>{S.vseeds={};redraw(true)});
+$('reset').addEventListener('click',()=>{Z={s:1,cx:24,cy:24};stage()});
+
+/* ---- simplify: trace the rendered glyph and refit it with as few curves as possible ---- */
+const V2={sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],add:(a,b)=>[a[0]+b[0],a[1]+b[1]],mul:(a,s)=>[a[0]*s,a[1]*s],dot:(a,b)=>a[0]*b[0]+a[1]*b[1],len:a=>Math.hypot(a[0],a[1]),nrm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]}};
+function bz(c,t){const m=1-t;return[m*m*m*c[0][0]+3*m*m*t*c[1][0]+3*m*t*t*c[2][0]+t*t*t*c[3][0],m*m*m*c[0][1]+3*m*m*t*c[1][1]+3*m*t*t*c[2][1]+t*t*t*c[3][1]]}
+function bz1(c,t){const m=1-t;return[3*m*m*(c[1][0]-c[0][0])+6*m*t*(c[2][0]-c[1][0])+3*t*t*(c[3][0]-c[2][0]),3*m*m*(c[1][1]-c[0][1])+6*m*t*(c[2][1]-c[1][1])+3*t*t*(c[3][1]-c[2][1])]}
+function bz2(c,t){return[6*(1-t)*(c[2][0]-2*c[1][0]+c[0][0])+6*t*(c[3][0]-2*c[2][0]+c[1][0]),6*(1-t)*(c[2][1]-2*c[1][1]+c[0][1])+6*t*(c[3][1]-2*c[2][1]+c[1][1])]}
+function genBez(p,u,lt,rt){const f=p[0],l=p[p.length-1];let C00=0,C01=0,C11=0,X0=0,X1=0;
+  for(let i=0;i<p.length;i++){const t=u[i],m=1-t,a0=V2.mul(lt,3*t*m*m),a1=V2.mul(rt,3*t*t*m);C00+=V2.dot(a0,a0);C01+=V2.dot(a0,a1);C11+=V2.dot(a1,a1);
+    const tmp=V2.sub(p[i],bz([f,f,l,l],t));X0+=V2.dot(a0,tmp);X1+=V2.dot(a1,tmp)}
+  const det=C00*C11-C01*C01;let aL=det?(X0*C11-X1*C01)/det:0,aR=det?(C00*X1-C01*X0)/det:0;const sl=V2.len(V2.sub(f,l)),eps=1e-6*sl;
+  if(aL<eps||aR<eps){aL=aR=sl/3}return[f,V2.add(f,V2.mul(lt,aL)),V2.add(l,V2.mul(rt,aR)),l]}
+function chord(p){const u=[0];for(let i=1;i<p.length;i++)u.push(u[i-1]+V2.len(V2.sub(p[i],p[i-1])));const T=u[u.length-1]||1;return u.map(x=>x/T)}
+function maxErr(p,c,u){let m=0,s=Math.floor(p.length/2);for(let i=1;i<p.length-1;i++){const d=V2.sub(bz(c,u[i]),p[i]),e=d[0]*d[0]+d[1]*d[1];if(e>=m){m=e;s=i}}return[m,s]}
+function reparam(c,p,u){return u.map((t,i)=>{const d=V2.sub(bz(c,t),p[i]),q1=bz1(c,t),q2=bz2(c,t),num=V2.dot(d,q1),den=V2.dot(q1,q1)+V2.dot(d,q2);return den?Math.min(1,Math.max(0,t-num/den)):t})}
+function fitCubic(p,lt,rt,err,depth){
+  if(p.length===2){const d=V2.len(V2.sub(p[0],p[1]))/3;return[[p[0],V2.add(p[0],V2.mul(lt,d)),V2.add(p[1],V2.mul(rt,d)),p[1]]]}
+  let u=chord(p),c=genBez(p,u,lt,rt),[e,s]=maxErr(p,c,u);if(e<err)return[c];
+  if(e<err*16)for(let k=0;k<12;k++){const u2=reparam(c,p,u);c=genBez(p,u2,lt,rt);[e,s]=maxErr(p,c,u2);if(e<err)return[c];u=u2}
+  if(depth>40)return[c];
+  const ct=V2.nrm(V2.sub(p[s-1],p[s+1]));
+  return fitCubic(p.slice(0,s+1),lt,ct,err,depth+1).concat(fitCubic(p.slice(s),V2.mul(ct,-1),rt,err,depth+1));
+}
+function contours(a,W,Hh,iso){
+  const v=(i,j)=>i<0||j<0||i>=W||j>=Hh?0:a[j*W+i],pts={},adj={},link=(k1,k2)=>{(adj[k1]=adj[k1]||[]).push(k2);(adj[k2]=adj[k2]||[]).push(k1)};
+  const hp=(i,j)=>{const k='h'+i+','+j;if(!pts[k]){const a0=v(i,j),b0=v(i+1,j);pts[k]=[i+(iso-a0)/(b0-a0),j]}return k};
+  const vp=(i,j)=>{const k='v'+i+','+j;if(!pts[k]){const a0=v(i,j),b0=v(i,j+1);pts[k]=[i,j+(iso-a0)/(b0-a0)]}return k};
+  for(let j=-1;j<Hh;j++)for(let i=-1;i<W;i++){
+    const tl=v(i,j),tr=v(i+1,j),br=v(i+1,j+1),bl=v(i,j+1),c=(tl>=iso?8:0)|(tr>=iso?4:0)|(br>=iso?2:0)|(bl>=iso?1:0);if(c===0||c===15)continue;
+    const T=()=>hp(i,j),B=()=>hp(i,j+1),Lf=()=>vp(i,j),R=()=>vp(i+1,j);
+    switch(c){case 1:case 14:link(Lf(),B());break;case 2:case 13:link(B(),R());break;case 3:case 12:link(Lf(),R());break;case 4:case 11:link(T(),R());break;
+      case 6:case 9:link(T(),B());break;case 7:case 8:link(Lf(),T());break;
+      case 5:case 10:{const ctr=(tl+tr+br+bl)/4>=iso;if((c===5)===ctr){link(Lf(),T());link(B(),R())}else{link(Lf(),B());link(T(),R())}break}}
+  }
+  const seen={},loops=[];
+  for(const k0 in adj){if(seen[k0])continue;const loop=[];let prev=null,cur=k0;
+    while(cur&&!seen[cur]){seen[cur]=1;loop.push(pts[cur]);const nb=adj[cur]||[];const nx=nb.find(x=>x!==prev&&!seen[x]);prev=cur;cur=nx}
+    if(loop.length>6)loops.push(loop)}
+  return loops;
+}
+function fitLoop(P,tol,forced){
+  const n=P.length,k=3,turn=P.map((p,i)=>{const a=P[(i-k+n)%n],b=P[(i+k)%n],d1=V2.nrm(V2.sub(p,a)),d2=V2.nrm(V2.sub(b,p));return Math.acos(Math.max(-1,Math.min(1,V2.dot(d1,d2))))});
+  const sharp=new Set();for(let i=0;i<n;i++){if(turn[i]<0.6)continue;let mx=true;for(let d=-k;d<=k;d++)if(d&&turn[(i+d+n)%n]>turn[i])mx=false;if(mx)sharp.add(i)}
+  /* split at sharp corners, and at the forced points (each side's extreme) as smooth anchors */
+  const splits=new Set(sharp);for(const f of forced||[]){let near=false;for(const s of sharp)if(Math.min(Math.abs(s-f),n-Math.abs(s-f))<=k)near=true;if(!near)splits.add(f)}
+  const err=tol*tol;
+  if(!splits.size){const p=P.concat([P[0]]),lt=V2.nrm(V2.sub(P[2],P[n-2]));return fitCubic(p,lt,V2.mul(lt,-1),err,0)}
+  const sp=[...splits].sort((a,b)=>a-b),q=3,ctan=i=>V2.nrm(V2.sub(P[(i+q)%n],P[(i-q+n)%n])),segs=[];
+  for(let c=0;c<sp.length;c++){const s=sp[c],e=sp[(c+1)%sp.length],seg=[];for(let i=s;;i=(i+1)%n){seg.push(P[i]);if(i===e&&seg.length>1)break}
+    if(seg.length<2)continue;const m=seg.length,qq=Math.min(3,m-1);
+    const lt=sharp.has(s)?V2.nrm(V2.sub(seg[qq],seg[0])):ctan(s),rt=sharp.has(e)?V2.nrm(V2.sub(seg[m-1-qq],seg[m-1])):V2.mul(ctan(e),-1);
+    segs.push(...fitCubic(seg,lt,rt,err,0))}
+  return segs;
+}
+/* clean fit: corners are curvature hot-spots, each drawn as ONE curve between two anchors; the edges between them are
+   one line (if straight) or one gentle curve. Extra anchors only where an edge's extreme has to sit on the grid. */
+function fitClean(P0,tol,forced){
+  const n=P0.length,W=i=>((i%n)+n)%n,ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,V2.dot(a,b))));
+  /* smooth out the pixel staircase before looking for corners (fit still uses the true points) */
+  let S1=P0;for(let pass=0;pass<2;pass++)S1=S1.map((p,i)=>{let x=0,y=0;for(let d=-2;d<=2;d++){const q=S1[W(i+d)];x+=q[0];y+=q[1]}return[x/5,y/5]});
+  const P=P0,step=(cum0=>cum0)(V2.len(V2.sub(P0[1],P0[0]))||0.04),k=Math.max(5,Math.round(0.45/step)),turn=S1.map((p,i)=>ang(V2.nrm(V2.sub(p,S1[W(i-k)])),V2.nrm(V2.sub(S1[W(i+k)],p))));
+  let hot=turn.map(a=>a>0.3);
+  /* tidy: drop specks of corner, and close tiny gaps between corner zones */
+  const clean=(arr,val,minLen)=>{const out=arr.slice();let i0=arr.findIndex(v=>v!==val);if(i0<0)return out;
+    for(let c=0,i=i0;c<n;){if(arr[W(i)]===val){let L=0;while(arr[W(i+L)]===val&&L<n)L++;if(L<minLen)for(let d=0;d<L;d++)out[W(i+d)]=!val;i+=L;c+=L}else{i++;c++}}return out};
+  hot=clean(hot,true,4);hot=clean(hot,false,4);
+  if(!hot.some(Boolean)||hot.every(Boolean))return null;
+  const cum=[0];for(let i=1;i<=n;i++)cum.push(cum[i-1]+V2.len(V2.sub(P[W(i)],P[i-1])));const tot=cum[n],dist=(a,b)=>{const d=((cum[b]-cum[a])%tot+tot)%tot;return d};
+  /* boundaries: where hot turns on or off */
+  const bnd=[];for(let i=0;i<n;i++)if(hot[i]!==hot[W(i-1)])bnd.push({i,zoneAfter:hot[i]});
+  /* a corner zone needs a little length to hold one curve; tiny zones just become sharp joins */
+  const pts=[];for(const b of bnd)pts.push({i:b.i,kind:'b',zoneAfter:b.zoneAfter});
+  /* forced grid extremes that fall inside an edge, away from the edge's ends */
+  const zoneTurn=f=>{let a=f,b=f,c=0;while(hot[W(a-1)]&&c<n){a=W(a-1);c++}c=0;while(hot[W(b+1)]&&c<n){b=W(b+1);c++}
+    const t1=V2.nrm(V2.sub(P[a],P[W(a-4)])),t2=V2.nrm(V2.sub(P[W(b+4)],P[b]));return ang(t1,t2)};
+  for(const f of forced||[]){let ok=true;if(hot[f]&&(!S.cr||zoneTurn(f)<2.4))continue;for(const b of bnd)if(Math.min(dist(b.i,f),dist(f,b.i))<0.12)ok=false;if(ok)pts.push({i:f,kind:'x'})}
+  pts.sort((a,b)=>a.i-b.i);
+  const q=4,tanAt=pt=>{if(pt.kind==='x'){const d=V2.nrm(V2.sub(P[W(pt.i+q)],P[W(pt.i-q)]));const dx=Math.abs(d[0])>Math.abs(d[1]);return dx?[Math.sign(d[0]),0]:[0,Math.sign(d[1])]}
+    return pt.zoneAfter?V2.nrm(V2.sub(P[pt.i],P[W(pt.i-q)])):V2.nrm(V2.sub(P[W(pt.i+q)],P[pt.i]))};
+  const err=tol*tol,segs=[];
+  for(let c=0;c<pts.length;c++){const a=pts[c],b=pts[(c+1)%pts.length],g=[];for(let j=a.i;;j=W(j+1)){g.push(P[j]);if(j===b.i&&g.length>1)break;if(g.length>n+1)break}
+    if(g.length<2)continue;const ta=tanAt(a),tb=tanAt(b),isZone=hot[W(a.i+1)]&&hot[W(b.i-1)];
+    if(!isZone){const A=g[0],B=g[g.length-1],dv=V2.nrm(V2.sub(B,A)),nn=[-dv[1],dv[0]];let dev=0;for(const p of g)dev=Math.max(dev,Math.abs(V2.dot(V2.sub(p,A),nn)));
+      if(dev<0.04){const s=[A,A.slice(),B.slice(),B];s.line=true;segs.push(s);continue}}
+    const u=chord(g),one=genBez(g,u,ta,V2.mul(tb,-1)),[e]=maxErr(g,one,u);
+    if(e<err*(isZone?25:16)||(isZone&&S.cr&&ang(ta,tb)<2.4)){if(isZone)one.zone=true;segs.push(one);continue}
+    segs.push(...fitCubic(g,ta,V2.mul(tb,-1),err,0));
+  }
+  /* share anchor objects between neighbours */
+  for(let c=0;c<segs.length;c++){const nx=segs[(c+1)%segs.length];nx[0]=segs[c][3]}
+  /* corner radii: rebuild every corner as a true fillet of a set radius, outer (convex) and inner (concave) separately */
+  if(S.cr){let A2=0;for(let i=0;i<n;i++){const p=P[i],q2=P[W(i+1)];A2+=p[0]*q2[1]-q2[0]*p[1]}const ori=Math.sign(A2);
+    const far=(a,b,c)=>V2.len(V2.sub(a,b))>1e-3?V2.nrm(V2.sub(a,b)):V2.nrm(c),dirOut=s=>s.line?V2.nrm(V2.sub(s[3],s[0])):far(s[3],s[2],V2.sub(s[3],s[0])),dirIn=s=>s.line?V2.nrm(V2.sub(s[3],s[0])):far(s[1],s[0],V2.sub(s[3],s[0])),slen=s=>V2.len(V2.sub(s[3],s[0]));
+    for(let c=0;c<segs.length;c++){const z=segs[c];if(!z.zone)continue;const e1=segs[(c-1+segs.length)%segs.length],e2=segs[(c+1)%segs.length];if(e1.zone||e2.zone){window.__fz=(window.__fz||0)+1;continue}
+      const ta=dirOut(e1),tb=dirIn(e2),th=Math.acos(Math.max(-1,Math.min(1,V2.dot(ta,tb))));if(th<0.15||th>2.4)continue;
+      const den=ta[0]*tb[1]-ta[1]*tb[0];if(Math.abs(den)<1e-6)continue;const t1=((z[3][0]-z[0][0])*tb[1]-(z[3][1]-z[0][1])*tb[0])/den,V=[z[0][0]+ta[0]*t1,z[0][1]+ta[1]*t1];
+      const convex=Math.sign(den)===ori,r=convex?S.cro:S.cri;
+      const d0=V2.len(V2.sub(z[0],V)),d3=V2.len(V2.sub(z[3],V)),mid=bz(z,0.5);if(V2.len(V2.sub(V,mid))>2.5||d0>3||d3>3){window.__fs=(window.__fs||0)+1;continue}
+      let dd=r*Math.tan(th/2);dd=Math.min(dd,d0+0.45*slen(e1),d3+0.45*slen(e2));
+      const a1=V2.sub(V,V2.mul(ta,dd)),a2=V2.add(V,V2.mul(tb,dd)),kk=(4/3)*Math.tan(th/4)*(dd/Math.tan(th/2)||0);
+      z[0][0]=a1[0];z[0][1]=a1[1];z[3][0]=a2[0];z[3][1]=a2[1];
+      z[1]=V2.add(a1,V2.mul(ta,kk));z[2]=V2.sub(a2,V2.mul(tb,kk));
+      if(!e1.line){const h=V2.len(V2.sub(e1[3],e1[2]));e1[2]=V2.sub(e1[3],V2.mul(ta,Math.min(h,slen(e1)*0.5)))}
+      if(!e2.line){const h=V2.len(V2.sub(e2[1],e2[0]));e2[1]=V2.add(e2[0],V2.mul(tb,Math.min(h,slen(e2)*0.5)))}
+      if(dd<0.005)z.line=true}}
+  return segs;
+}
+async function simplified(id,col){
+  const res=1200,raw=build(id,S,' width="'+res+'" height="'+res+'"').replace(/currentColor/g,'#000');
+  const img=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(raw)});
+  const cv=document.createElement('canvas');cv.width=cv.height=res;const cx=cv.getContext('2d');cx.drawImage(img,0,0,res,res);
+  const data=cx.getImageData(0,0,res,res).data,a=new Float32Array(res*res);for(let i=0;i<res*res;i++)a[i]=data[i*4+3]/255;
+  const sc=48/res,P=p=>f2(p[0])+' '+f2(p[1]);let d='',anchors=0,boxes=[];
+  let loops=contours(a,res,res,0.5).map(l=>l.map(p=>[(p[0]+0.5)*sc,(p[1]+0.5)*sc]));
+  /* fit each element (an outer outline plus its holes) so its top, bottom and sides sit on whole grid lines */
+  if(false){ /* grid fitting removed: exports trace the viewport exactly */
+    const area=l=>{let A=0;for(let i=0;i<l.length;i++){const p=l[i],q=l[(i+1)%l.length];A+=p[0]*q[1]-q[0]*p[1]}return A/2};
+    const inside=(pt,l)=>{let c=false;for(let i=0,j=l.length-1;i<l.length;j=i++){const a=l[i],b=l[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+    const bb=l=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of l){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])}return[x0,y0,x1,y1]};
+    const info=loops.map(l=>({l,A:Math.abs(area(l)),b:bb(l)}));
+    const depth=info.map((o,i)=>info.filter((q,j)=>j!==i&&q.A>o.A&&inside(o.l[0],q.l)).length);
+    const owner=info.map((o,i)=>{if(depth[i]%2===0)return i;let best=-1;info.forEach((q,j)=>{if(j!==i&&depth[j]===depth[i]-1&&inside(o.l[0],q.l)&&(best<0||q.A<info[best].A))best=j});return best<0?i:best});
+    loops=loops.map(l=>l.slice());
+    /* no stretching: each element keeps its drawing; only its outermost points get nudged onto the nearest grid lines */
+    info.forEach((o,i)=>{if(owner[i]!==i)return;const[x0,y0,x1,y1]=o.b;
+      /* per axis: a side that is already a flat face on the grid stays put; otherwise split the leftover between both sides (a tiny shift of the whole piece) */
+      const fit=(v0,v1)=>{const on=v=>Math.abs(v-Math.round(v))<0.06;if(on(v0)||on(v1)){const A0=Math.round(v0);return{t:0,A0,A1:Math.max(A0+1,Math.round(v1))}}
+        const w=v1-v0,c=(v0+v1)/2,c2=Math.round(c*2)/2;
+        /* centred on a whole or half unit (symmetric pieces): keep that centre and pick the width with the matching parity */
+        if(Math.abs(c-c2)<0.12){const odd=Math.abs(c2-Math.round(c2))>0.25;let W=Math.round(w);if((W%2===1)!==odd)W+=(w>W?1:-1);W=Math.max(odd?1:2,W);return{t:c2-c,A0:c2-W/2,A1:c2+W/2}}
+        const W=Math.max(1,Math.round(w)),A0=Math.round(c-W/2);return{t:(A0+W/2)-c,A0,A1:A0+W}};
+      const FX=fit(x0,x1),FY=fit(y0,y1),L0=FX.A0,R0=FX.A1,T0=FY.A0,B0=FY.A1;
+      /* then one even, very slight scale per axis (pinned at any side that's already a flat face on the grid), so nothing gets pushed locally: no lumps, no points */
+      const sc2=(v0,v1,F)=>{const a0=v0+F.t,a1=v1+F.t,k=(F.A1-F.A0)/((a1-a0)||1);return v=>F.A0+(v+F.t-a0)*k};
+      const fx0=sc2(x0,x1,FX),fy0=sc2(y0,y1,FY),fx=(x,y)=>fx0(x),fy=(x,y)=>fy0(y);boxes.push([L0,T0,R0,B0]);
+      info.forEach((q,j)=>{if(owner[j]===i){loops[j]=q.l.map(p=>[fx(p[0],p[1]),fy(p[0],p[1])]);loops[j].box=j===i?[L0,T0,R0,B0]:null}})});
+  }
+  for(const loop of loops){let forced=[];if(loop.box){let ix=[0,0,0,0];loop.forEach((p,i)=>{if(p[0]<loop[ix[0]][0])ix[0]=i;if(p[0]>loop[ix[1]][0])ix[1]=i;if(p[1]<loop[ix[2]][1])ix[2]=i;if(p[1]>loop[ix[3]][1])ix[3]=i});forced=ix}
+    const segs=fitLoop(loop,0.5*sc,[]);if(!segs.length)continue;anchors+=segs.length;
+    /* keep the curves inside the element's grid box and put an anchor exactly on each side it touches */
+    if(loop.box){const[eL,eT,eR,eB]=loop.box;
+      /* if a side is only reached mid-curve, split that curve there so an anchor sits on the side */
+      for(const [ax,edge,sgn] of [[0,eL,-1],[0,eR,1],[1,eT,-1],[1,eB,1]]){let best=null;
+        segs.forEach((c,i)=>{if(c.line)return;for(let s2=1;s2<40;s2++){const tt=s2/40,pp=bz(c,tt),dd=(pp[ax]-edge)*-sgn;if(best===null||dd<best.d)best={d:dd,i,t:tt}}});
+        let anc=1e9;segs.forEach(c=>anc=Math.min(anc,Math.abs(c[0][ax]-edge)));
+        if(best&&best.d<anc-0.02&&best.d<0.6){const c=segs[best.i],tt=best.t,L1=(a,b)=>[a[0]+(b[0]-a[0])*tt,a[1]+(b[1]-a[1])*tt];
+          const p01=L1(c[0],c[1]),p12=L1(c[1],c[2]),p23=L1(c[2],c[3]),p012=L1(p01,p12),p123=L1(p12,p23),m=L1(p012,p123);
+          const s1=[c[0],p01,p012,m],s2=[m,p123,p23,c[3]];segs.splice(best.i,1,s1,s2);anchors++}}const[L0,T0,R0,B0]=loop.box,cl=p=>{p[0]=Math.min(R0,Math.max(L0,p[0]));p[1]=Math.min(B0,Math.max(T0,p[1]))};
+      segs.forEach(c=>c.forEach(cl));
+      for(const [ax,edge] of [[0,L0],[0,R0],[1,T0],[1,B0]]){let bi=-1,bd=1e9;segs.forEach((c,i)=>{const dd=Math.abs(c[0][ax]-edge);if(dd<bd){bd=dd;bi=i}});
+        segs.forEach((c,i)=>{const dd=Math.abs(c[0][ax]-edge);if(!(i===bi&&dd<0.5)&&!(dd<0.12))return;const pv=segs[(i-1+segs.length)%segs.length];
+          c[0][ax]=edge;pv[3][ax]=edge;if(Math.abs(c[1][ax]-edge)<0.3)c[1][ax]=edge;if(Math.abs(pv[2][ax]-edge)<0.3)pv[2][ax]=edge})}}
+    const live=segs.filter(c=>V2.len(V2.sub(c[3],c[0]))>0.004||V2.len(V2.sub(c[1],c[0]))>0.004||V2.len(V2.sub(c[2],c[3]))>0.004);
+    d+='M'+P(live[0][0])+live.map(c=>c.line?'L'+P(c[3]):'C'+P(c[1])+' '+P(c[2])+' '+P(c[3])).join('')+'Z'}
+  return {svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><path fill="'+col+'" fill-rule="evenodd" d="'+d+'"/></svg>',anchors,d,boxes};
+}
+
+window.__wb={raw:id=>build(id,S,' width="600" height="600"').replace(/currentColor/g,'#000'),simplified,ids:()=>ORDER.map(a=>a.id)};
+/* ---- export ---- */
+const slug=a=>(a.nm+(a.g==='Grammar'||a.g==='UI'?'':'-'+a.m)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const svgOut=(id,col)=>{let s=build(id,S,' width="48" height="48"');if(col!=='currentColor')s=s.replace(/currentColor/g,col);return '<?xml version="1.0" encoding="UTF-8"?>\n'+s};
+const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+async function pngBlob(id,col,size){const s0=$('x-simp').checked?(await simplified(id,col)).svg.replace('width="48" height="48"','width="'+size+'" height="'+size+'"'):null;return new Promise((res,rej)=>{const s=s0||build(id,S,' width="'+size+'" height="'+size+'"').replace(/currentColor/g,col);
+  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=size;c.getContext('2d').drawImage(img,0,0,size,size);c.toBlob(b=>b?res(b):rej(),'image/png')};img.onerror=rej;
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)})}
+const msg=t=>{$('x-msg').textContent=t};
+const svgFor=async(id,col)=>{if(!$('x-simp').checked)return svgOut(id,col);const r=await simplified(id,col);msg(r.anchors+' anchors');return '<?xml version="1.0" encoding="UTF-8"?>\n'+r.svg};
+$('x-svg').addEventListener('click',async()=>dl(new Blob([await svgFor(PICK,$('x-col').value)],{type:'image/svg+xml'}),'vagrants-'+slug(G[PICK])+'.svg'));
+$('x-png').addEventListener('click',async()=>{const col=$('x-col').value==='currentColor'?'#141414':$('x-col').value,size=+$('x-size').value;dl(await pngBlob(PICK,col,size),'vagrants-'+slug(G[PICK])+'-'+col.slice(1)+'-'+size+'.png')});
+$('x-copy').addEventListener('click',async e=>{const s=(await svgFor(PICK,$('x-col').value)).replace(/^<\?xml[^>]*>\n/,'');try{navigator.clipboard.writeText(s).then(()=>{e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy SVG',1400)},()=>{$('json').value=s;$('json').select()})}catch(_){$('json').value=s;$('json').select()}});
+function loadZip(){return window.JSZip?Promise.resolve(window.JSZip):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=()=>res(window.JSZip);sc.onerror=rej;document.head.appendChild(sc)})}
+async function zipSet(list,name){
+  try{msg('Loading…');const JSZip=await loadZip(),z=new JSZip(),root=z.folder(name),size=+$('x-size').value;
+    const out={};for(const k of KEYS)out[k]=S[k];root.file('settings.json',JSON.stringify(out,null,2));
+    let i=0;for(const a of list){const f=root.folder(a.g.toLowerCase()),nm=slug(a);
+      f.folder('svg').file(nm+'.svg',await svgFor(a.id,'currentColor'));
+      f.folder('png-141414').file(nm+'.png',await pngBlob(a.id,'#141414',size));
+      f.folder('png-DCDCDC').file(nm+'.png',await pngBlob(a.id,'#DCDCDC',size));
+      msg(++i+' / '+list.length)}
+    msg('Zipping…');dl(await z.generateAsync({type:'blob'}),name+'.zip');msg('Done')}
+  catch(err){msg('Couldn’t build the ZIP here. Open the file in your browser.')}}
+$('x-zip').addEventListener('click',()=>zipSet(ORDER,'Vagrants-Glyphs'));
+$('x-zip-ui').addEventListener('click',()=>zipSet(ORDER.filter(a=>a.g==='UI'),'Vagrants-UI'));
+$('x-zip-set').addEventListener('click',()=>{const g=$('x-set').value;zipSet(ORDER.filter(a=>a.g===g),'Vagrants-'+g)});
+
+/* ---- zoom + pan (shared by both panes) ---- */
+for(const pane of [$('paneA'),$('paneB'),$('paneC')]){
+  const svg=pane.querySelector('svg');
+  pane.addEventListener('wheel',e=>{e.preventDefault();const v=vb(svg),r=svg.getBoundingClientRect();
+    const gx=v.x+(e.clientX-r.left)/v.px,gy=v.y+(e.clientY-r.top)/v.px,f=Math.exp(-e.deltaY*0.0015),ns=Math.min(40,Math.max(0.5,Z.s*f)),k=Z.s/ns;
+    Z={s:ns,cx:gx+(Z.cx-gx)*k,cy:gy+(Z.cy-gy)*k};stage()},{passive:false});
+  let drag=null;
+  pane.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,cx:Z.cx,cy:Z.cy,px:vb(svg).px};pane.classList.add('drag');pane.setPointerCapture(e.pointerId)});
+  pane.addEventListener('pointermove',e=>{if(!drag)return;Z.cx=drag.cx-(e.clientX-drag.x)/drag.px;Z.cy=drag.cy-(e.clientY-drag.y)/drag.px;stage()});
+  pane.addEventListener('pointerup',()=>{drag=null;pane.classList.remove('drag')});
+  pane.addEventListener('dblclick',()=>{Z={s:1,cx:24,cy:24};stage()});
+}
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;
+  if(e.key===']')step(1);if(e.key==='[')step(-1);if(e.key==='='||e.key==='+'){Z.s=Math.min(40,Z.s*1.25);stage()}if(e.key==='-'){Z.s=Math.max(0.5,Z.s/1.25);stage()}if(e.key==='0'){Z={s:1,cx:24,cy:24};stage()}});
+window.addEventListener('resize',stage);
+
+S.vary=0;S.vseeds={};S.cr=false;Object.assign(S,DUDES[1][1]);S.id='custom';
+pickMark();redraw(true);
+})();
+</script>
+</body>
+</html>
