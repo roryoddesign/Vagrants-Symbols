@@ -48,6 +48,8 @@ button.pill:hover{border-color:var(--ink)}
 .sec[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .sec summary:hover{color:var(--muted)}
 .sbody{padding:2px 0 16px}
+.sec.out{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 14px;margin-top:10px}
+.sec.out.first{margin-top:28px}
 .panel h4{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
 .row{display:grid;grid-template-columns:78px 1fr 58px;gap:8px;align-items:center;margin-bottom:6px}
 .row span{font:500 10px var(--mono);text-transform:uppercase;letter-spacing:.08em}
@@ -145,7 +147,7 @@ button.pill:hover{border-color:var(--ink)}
         <label class="chk"><input type="checkbox" id="o-live">Live area</label></div>
       <div class="row" style="margin-top:6px"><span>Compare to</span><select id="ref" style="grid-column:2/4"></select></div></div></details>
 
-    <details class="sec" open><summary>Export</summary><div class="sbody">
+    <details class="sec out first" open><summary>Export</summary><div class="sbody">
       <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
       <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
       <label class="chk"><input type="checkbox" id="x-simp" checked>Simplify SVG (fewer anchors)</label>
@@ -154,7 +156,7 @@ button.pill:hover{border-color:var(--ink)}
       <div class="grp" style="margin-top:6px"><select id="x-set"><option value="Grammar">Grammar</option><option value="Pages">Pages</option><option value="Offerings">Offerings</option><option value="UI" selected>UI</option></select><button class="pill" id="x-zip-set">This section (ZIP)</button><span class="mono" id="x-msg"></span></div>
       <p style="font-size:12.5px;color:var(--muted);line-height:1.45;margin-top:8px">Transparent background. Each ZIP has a folder per section (grammar, pages, offerings, ui), each with svg, png-141414 and png-DCDCDC folders, plus your settings. Downloads work when this file is opened in your browser; inside the Claude viewer use Copy SVG.</p></div></details>
 
-    <details class="sec"><summary>Settings</summary><div class="sbody">
+    <details class="sec out"><summary>Settings</summary><div class="sbody">
       <p style="font-size:13px;color:var(--muted);line-height:1.45;margin-bottom:8px">Copy this and paste it to me when you land on something.</p>
       <textarea class="copybox" id="json" readonly></textarea>
       <div class="grp" style="margin-top:6px"><button class="pill" id="copy">Copy settings</button><button class="pill" id="reset">Reset glyph view</button></div></div></details>
