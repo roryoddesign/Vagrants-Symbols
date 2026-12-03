@@ -157,6 +157,7 @@ svg{overflow:visible}
       <div class="row"><span>Color</span><select id="x-col" style="grid-column:2/4"><option value="#141414">#141414</option><option value="#DCDCDC">#DCDCDC</option><option value="currentColor">currentColor (SVG only)</option></select></div>
       <div class="row"><span>PNG size</span><select id="x-size" style="grid-column:2/4"><option>64</option><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></div>
       <div class="row"><span>Frame</span><select id="x-frame" style="grid-column:2/4"><option value="tight" selected>Tight to glyph</option><option value="grid">48 × 48 grid</option></select></div>
+      <div class="row"><span>Parts</span><select id="x-parts" style="grid-column:2/4"><option value="merged" selected>Merged into one shape</option><option value="outlines">Separate shapes (outlines)</option><option value="strokes">Separate lines (editable strokes)</option></select></div>
       <label class="chk"><input type="checkbox" id="x-simp" checked>Clean outlines (one filled path)</label>
       <div class="grp" style="margin-bottom:6px"><button class="pill" id="x-svg">SVG</button><button class="pill" id="x-png">PNG</button><button class="pill" id="x-copy">Copy SVG</button></div>
       <div class="grp"><button class="pill" id="x-zip">All glyphs (ZIP)</button><button class="pill" id="x-zip-ui">UI only (ZIP)</button></div>
@@ -371,7 +372,7 @@ function rrect(cx,cy,W,Hh,mode){
   const m=RND[mode],r=W*m.f,q=r*m.kp,x=cx-W/2,y=cy-Hh/2,R=x+W,Bm=y+Hh,P=(a,b)=>f2(a)+' '+f2(b);
   return 'M'+P(R,y+r)+'V'+f2(Bm-r)+'C'+P(R,Bm-r+q)+' '+P(R-r+q,Bm)+' '+P(R-r,Bm)+'H'+f2(x+r)+'C'+P(x+r-q,Bm)+' '+P(x,Bm-r+q)+' '+P(x,Bm-r)+'V'+f2(y+r)+'C'+P(x,y+r-q)+' '+P(x+r-q,y)+' '+P(x+r,y)+'H'+f2(R-r)+'C'+P(R-r+q,y)+' '+P(R,y+r-q)+' '+P(R,y+r)+'Z';
 }
-let MID=0;
+let MID=0,LASTPARTS=0;
 const NORM_SKIP=new Set(['dot','plus','rays','safe-camp']),NADJ={},LASTN={};
 /* level cuts: an angled stroke ends on a horizontal or vertical line, never square to itself */
 function endInfo(t,at,dir,L){
@@ -570,8 +571,8 @@ function build(id,L,extra){
     if(el.tagName!=='circle')continue;
     if(el.hasAttribute('data-box')){const[L0,T0,R0,B0]=el.getAttribute('data-box').split(' ').map(Number),mx=(L0+R0)/2,my=(T0+B0)/2;
       if(el.getAttribute('fill')==='currentColor'){
-        if(el.hasAttribute('data-dot')&&L.dot)body+='<rect x="'+L0+'" y="'+T0+'" width="'+(R0-L0)+'" height="'+(B0-T0)+'" rx="'+f2((R0-L0)*.1)+'" fill="currentColor" stroke="none"/>';
-        else body+='<ellipse cx="'+mx+'" cy="'+my+'" rx="'+((R0-L0)/2)+'" ry="'+((B0-T0)/2)+'" fill="currentColor" stroke="none"/>';
+        if(el.hasAttribute('data-dot')&&L.dot)body+='\x01<rect x="'+L0+'" y="'+T0+'" width="'+(R0-L0)+'" height="'+(B0-T0)+'" rx="'+f2((R0-L0)*.1)+'" fill="currentColor" stroke="none"/>';
+        else body+='\x01<ellipse cx="'+mx+'" cy="'+my+'" rx="'+((R0-L0)/2)+'" ry="'+((B0-T0)/2)+'" fill="currentColor" stroke="none"/>';
         continue}
       const W2=R0-L0-L.w,H2=B0-T0-L.w;
       if(L.round!=='circle'&&!el.hasAttribute('data-round'))paths.push({d:rrect(mx,my,W2,H2,L.round),b:''});
@@ -579,14 +580,14 @@ function build(id,L,extra){
       continue}
     const cx=+el.getAttribute('cx'),cy=SN(+el.getAttribute('cy'),g),r=+el.getAttribute('r');
     if(el.getAttribute('fill')==='currentColor'){
-      if(el.hasAttribute('data-dot')&&L.dot){const s=r*1.8;body+='<rect x="'+f2(X(cx)-s/2)+'" y="'+f2(cy-s/2)+'" width="'+f2(s)+'" height="'+f2(s)+'" rx="'+f2(r*.18)+'" fill="currentColor" stroke="none"/>'}
-      else body+='<circle cx="'+f2(X(cx))+'" cy="'+cy+'" r="'+r+'" fill="currentColor" stroke="none"/>';
+      if(el.hasAttribute('data-dot')&&L.dot){const s=r*1.8;body+='\x01<rect x="'+f2(X(cx)-s/2)+'" y="'+f2(cy-s/2)+'" width="'+f2(s)+'" height="'+f2(s)+'" rx="'+f2(r*.18)+'" fill="currentColor" stroke="none"/>'}
+      else body+='\x01<circle cx="'+f2(X(cx))+'" cy="'+cy+'" r="'+r+'" fill="currentColor" stroke="none"/>';
       continue;
     }
     const kk=el.hasAttribute('data-nk')?1:k;
     if(L.round!=='circle'&&r>=5&&!el.hasAttribute('data-round'))paths.push({d:rrect(X(cx),cy,Math.max(1,SN(2*r*k,g)),Math.max(1,SN(2*r,g)),L.round),b:''});
     else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){const ex=X(cx),rx=r*kk;paths.push({d:'M'+f2(ex+rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex-rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex+rx)+' '+cy+'Z',b:''})}
-    else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*kk)+'" ry="'+r+'"/>';
+    else body+='\x01<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*kk)+'" ry="'+r+'"/>';
   }
   let defs='',PI=0;const hand=!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over);
   const L0=L;
@@ -614,10 +615,13 @@ function build(id,L,extra){
       }
     }
     if(hand){t.setAttribute('d',dd);const hp=handPath(t,VA,VB,/z/i.test(d),p.nb?Object.assign({},L,{bend:0}):L,hash(id+'|'+(PI++)+'|'+(L.seed||0)));
-      if(typeof hp==='string')body+='<path d="'+hp+'" fill="currentColor" stroke="none"'+mk+'/>';else{defs+=hp.defs||'';body+=mk?'<g'+mk+'>'+hp.svg+'</g>':hp.svg}}
-    else body+='<path d="'+dd+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+(p.sw?' stroke-width="'+p.sw+'"':'')+mk+'/>';
+      if(typeof hp==='string')body+='\x01<path d="'+hp+'" fill="currentColor" stroke="none"'+mk+'/>';else{defs+=hp.defs||'';body+='\x01'+(mk?'<g'+mk+'>'+hp.svg+'</g>':hp.svg)}}
+    else body+='\x01<path d="'+dd+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+(p.sw?' stroke-width="'+p.sw+'"':'')+mk+'/>';
     t.remove();
   }
+  /* every emitted part is kept apart, so an export can hand each one over as its own shape */
+  {const PARTS=body.split('\x01').filter(Boolean);LASTPARTS=PARTS.length;
+   body=L.onlyPart!=null?(PARTS[L.onlyPart]||''):L.partIds?PARTS.map((q,i)=>'<g id="part-'+(i+1)+'">'+q+'</g>').join(''):PARTS.join('')}
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="'+L.w+'" stroke-linecap="'+L.cap+'" stroke-linejoin="'+L.join+'" stroke-miterlimit="10"'+(extra||'')+'>'+(defs?'<defs>'+defs+'</defs>':'')+(L.lean?'<g transform="rotate('+L.lean+' 24 24)">'+body+'</g>':body)+'</svg>';
 }
 const g=(id,extra)=>build(id,S,extra||' aria-hidden="true"');
@@ -997,8 +1001,16 @@ async function pngBlob(id,col,size){
     img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fr.svg)})}
 const msg=t=>{$('x-msg').textContent=t};
 /* bounds always come from the filled outline, so raw-stroke exports crop to the same box */
-const svgFor=async(id,col)=>{const r=await simplified(id,col);let sv=r.svg;if(!$('x-simp').checked)sv=svgOut(id,col).replace(/^<\?xml[^>]*>\n/,'');else msg(r.anchors+' anchors');return '<?xml version="1.0" encoding="UTF-8"?>\n'+frame(sv,0,r.svg).svg};
-window.__wb.svgFor=svgFor;window.__wb.png=pngBlob;
+/* parts: one merged shape, each part as its own outline, or each part as a plain stroked line you can edit */
+async function partsSvg(id,col,mode){
+  if(mode==='strokes'){const L=Object.assign({},S,{lump:0,pinch:0,nub:0,soft:0,over:0,lean:0,taper:0,nib:0,bend:0,wob:0,axis:false,gap:0,partIds:1});
+    let sv=build(id,L,' width="48" height="48"');if(col!=='currentColor')sv=sv.replace(/currentColor/g,col);return sv}
+  build(id,S,'');const n=LASTPARTS,out=[];
+  for(let i=0;i<n;i++){S.onlyPart=i;try{const r=await simplified(id,col);if(r.d)out.push('<path id="part-'+(i+1)+'" fill="'+col+'" fill-rule="evenodd" d="'+r.d+'"/>')}finally{delete S.onlyPart}}
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">'+out.join('')+'</svg>'}
+const svgFor=async(id,col)=>{const r=await simplified(id,col);let sv=r.svg;
+  const mode=$('x-parts').value;if(mode!=='merged'){sv=await partsSvg(id,col,mode);return '<?xml version="1.0" encoding="UTF-8"?>\n'+frame(sv,0,r.svg).svg}if(!$('x-simp').checked)sv=svgOut(id,col).replace(/^<\?xml[^>]*>\n/,'');else msg(r.anchors+' anchors');return '<?xml version="1.0" encoding="UTF-8"?>\n'+frame(sv,0,r.svg).svg};
+window.__wb.svgFor=svgFor;window.__wb.setParts=v=>{$('x-parts').value=v};window.__wb.png=pngBlob;
 $('x-svg').addEventListener('click',async()=>dl(new Blob([await svgFor(PICK,$('x-col').value)],{type:'image/svg+xml'}),'vagrants-'+slug(G[PICK])+'.svg'));
 $('x-png').addEventListener('click',async()=>{const col=$('x-col').value==='currentColor'?'#141414':$('x-col').value,size=+$('x-size').value;dl(await pngBlob(PICK,col,size),'vagrants-'+slug(G[PICK])+'-'+col.slice(1)+'-'+size+'.png')});
 $('x-copy').addEventListener('click',async e=>{const s=(await svgFor(PICK,$('x-col').value)).replace(/^<\?xml[^>]*>\n/,'');try{navigator.clipboard.writeText(s).then(()=>{e.target.textContent='Copied ✓';setTimeout(()=>e.target.textContent='Copy SVG',1400)},()=>{$('json').value=s;$('json').select()})}catch(_){$('json').value=s;$('json').select()}});
