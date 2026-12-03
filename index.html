@@ -277,6 +277,8 @@ add('cup','Open square','Grammar','A place',()=>'<path d="M13 13V35H35V13"/>');
 add('tri','Triangle','Grammar','A story',h=>h.tri(24,12,26,23));
 add('arrow','Arrow','Grammar','Go',()=>'<path d="M9 24H38" data-b="e^"/><path d="M30 16L38 24L30 32"/>');
 add('horizon','Horizon','Grammar','Out there',h=>'<path d="M6 30H42"/>'+h.semi(24,30,10,1,'b+'));
+/* trial: the sun sits on the horizon line with no break, so it reads as one piece */
+add('horizon-joined','Horizon, joined','Grammar','Trial',h=>'<path d="M6 30H42"/>'+h.semi(24,30,10,1));
 add('wave','Wave','Grammar','Motion',h=>h.wave(8,25,8,6,4));
 add('eye','Eye','Grammar','See',h=>h.eye(24,24,32,5.5));
 add('plus','Plus','Grammar','More',h=>h.plus(24,24,10));
@@ -298,6 +300,7 @@ add('contact','Contact','Pages','Main',h=>'<path d="M5 24H22" data-b="e^"/><path
 
 add('creative','Creative','Offerings','Main',h=>h.tri(24,19,27,21)+'<path d="M24 5V12.5M13 9.5L17.5 15M35 9.5L30.5 15"/>');
 add('production','Production','Offerings','Main',h=>'<path d="M5 25H43"/>'+h.semi(24,25,10,1,'b+')+h.wave(8,37,8,5,4));
+add('production-joined','Production','Offerings','Joined horizon (trial)',h=>'<path d="M5 25H43"/>'+h.semi(24,25,10,1)+h.wave(8,37,8,5,4));
 add('post','Post','Offerings','Main',h=>h.eye(24,19,30,5)+h.wave(9,35,7.5,5,4));
 add('experiential','Experiential','Offerings','Main',h=>h.ring(24,24,7)+h.plus(11,11,5.5)+h.plus(37,11,5.5)+h.plus(11,37,5.5)+h.plus(37,37,5.5));
 add('arrow-right','Arrow right','UI','Arrows',h=>h.ring(14,24,6.75)+'<path d="M20.75 24H40.75M33.75 17L40.75 24L33.75 31"/>');
