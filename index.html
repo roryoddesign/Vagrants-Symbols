@@ -197,7 +197,7 @@ function H(L,Rv){
   return {w:L.w,
     tri(cx,top,w,h,b){const base=top+h,w2=w*(1+v(.12)),h2=h*(1+v(.1)),ax=cx+v(.12)*w,t2=base-h2,t=L.apex*(w2/26)/2;
       return '<path d="'+(t>0?'M'+f2(ax-t)+' '+f2(t2)+'H'+f2(ax+t):'M'+f2(ax)+' '+f2(t2))+'L'+f2(cx+w2/2)+' '+base+'H'+f2(cx-w2/2)+'Z"'+B(b)+V+'/>'},
-    ring(cx,cy,r){const r2=r*(1+v(.1));return '<circle cx="'+f2(cx+v(.06)*r)+'" cy="'+f2(cy+v(.06)*r)+'" r="'+f2(r2)+'"/>'},
+    ring(cx,cy,r,c){const r2=r*(1+v(.1));return '<circle cx="'+f2(cx+v(.06)*r)+'" cy="'+f2(cy+v(.06)*r)+'" r="'+f2(r2)+'"'+(c?' data-round="1" data-nk="1"':'')+'/>'},
     dot(cx,cy,r){return '<circle cx="'+f2(cx+v(.15)*r)+'" cy="'+f2(cy+v(.15)*r)+'" r="'+f2(r*(1+v(.25)))+'" fill="currentColor" data-dot="1"/>'},
     semi(cx,cy,r0,dir,b){const r=f2(r0*(1+v(.07)));
       if(!SEMI[L.round])return '<path d="M'+f2(cx-r)+' '+cy+'A'+r+' '+r+' 0 0 '+(dir>0?1:0)+' '+f2(cx+r)+' '+cy+'"'+BG(b)+V+'/>';
@@ -296,7 +296,7 @@ add('safe','Safe','Grammar','Rest',()=>'<path d="M10 38L38 10H10L38 38"/>');
 add('safe-camp','Home / studio','Pages','Main',h=>'<path d="M10 38L38 10H10L38 38"/>'+h.dot(12,24,2.4)+h.dot(36,24,2.4),{wb:1.1});
 /* work: two stories over the ground, their bases meeting in the middle */
 add('work','Work','Pages','Main',h=>'<path d="M6 38H42"/>'+h.tri(17.5,13,17,18)+h.tri(32.5,19,13,12));
-add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5));
+add('originals','Originals','Pages','Main',h=>h.tri(24,7,34,31)+h.ring(24,28,5,true));
 add('zine','Zine','Pages','Main',h=>h.plus(24,9,5.5)+h.eye(24,25,30,5.2)+h.plus(10.5,39.5,5)+h.plus(37.5,39.5,5));
 add('about','About','Pages','Main',h=>h.semi(24,32,16,1)+h.dot(16,31,2.8)+h.dot(24,26,2.8)+h.dot(32,31,2.8));
 add('about-alt','About','Pages','Alt',h=>h.ring(24,24,13)+h.dot(24,24,3.5));
@@ -548,7 +548,7 @@ function build(id,L,extra){
     const h0=H(L,mkRv()),tag=o=>o.replace(/<path /g,'<path data-n="1" ');
     const hp={w:h0.w,
       tri:(cx,top,w,h,b)=>tag(h0.tri(SX(cx),SY(top),w*s,h*s,b)),
-      ring:(cx,cy,r)=>h0.ring(SX(cx),SY(cy),r*s),
+      ring:(cx,cy,r,c)=>h0.ring(SX(cx),SY(cy),r*s,c),
       dot:(cx,cy,r)=>h0.dot(SX(cx),SY(cy),r),
       semi:(cx,cy,r,dir,b)=>tag(h0.semi(SX(cx),SY(cy),r*s,dir,b)),
       wave:(x,y,seg,amp,n,b)=>tag(h0.wave(SX(x),SY(y),seg*s,amp*s,n,b)),
@@ -583,9 +583,10 @@ function build(id,L,extra){
       else body+='<circle cx="'+f2(X(cx))+'" cy="'+cy+'" r="'+r+'" fill="currentColor" stroke="none"/>';
       continue;
     }
+    const kk=el.hasAttribute('data-nk')?1:k;
     if(L.round!=='circle'&&r>=5&&!el.hasAttribute('data-round'))paths.push({d:rrect(X(cx),cy,Math.max(1,SN(2*r*k,g)),Math.max(1,SN(2*r,g)),L.round),b:''});
-    else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){const ex=X(cx),rx=r*k;paths.push({d:'M'+f2(ex+rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex-rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex+rx)+' '+cy+'Z',b:''})}
-    else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*k)+'" ry="'+r+'"/>';
+    else if(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over){const ex=X(cx),rx=r*kk;paths.push({d:'M'+f2(ex+rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex-rx)+' '+cy+'A'+f2(rx)+' '+r+' 0 1 1 '+f2(ex+rx)+' '+cy+'Z',b:''})}
+    else body+='<ellipse cx="'+f2(X(cx))+'" cy="'+cy+'" rx="'+f2(r*kk)+'" ry="'+r+'"/>';
   }
   let defs='',PI=0;const hand=!!(L.taper||L.nib||L.bend||L.wob||L.lump||L.pinch||L.nub||L.soft||L.over);
   const L0=L;
